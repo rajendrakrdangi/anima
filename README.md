@@ -14,27 +14,32 @@
 [![ChatGPT](https://img.shields.io/badge/ChatGPT-Custom%20GPT-10a37f.svg)](#-chatgpt--gemini--chat-only-apps)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff8fb1.svg)](CONTRIBUTING.md)
 
-[Gemini @anima](#-gemini-app-type-anima-get-a-full-video) · [Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
+[One link](#-one-link-no-download-any-ai) · [Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
 ---
 
-## 🌟 Gemini app: type `@anima`, get a full video
+## 🔗 One link. No download. Any AI.
 
-**[⬇️ Download the Gemini skill (SKILL.md)](https://github.com/rajendrakrdangi/anima/raw/main/gemini/SKILL.md)** (right-click → *Save link as*)
+Paste this short link plus your idea into **Gemini** (Task mode with Hydrogen, Neon, Argon or Carbon), **AI Studio**,
+ChatGPT or Claude:
 
-1. Open **[Gemini](https://gemini.google.com)** and choose a model: Hydrogen, Neon, Argon or Carbon.
-2. Left side: **Customize → Skills** → the arrow next to **Create** → **Upload**. Drop in `SKILL.md` and click **Create**.
-3. **New chat** → choose **Task** → type **`@anima`** → Submit.
+```text
+rajendrakrdangi.github.io/anima  make a 30s Hindi cartoon reel: a girl tells her family she wants to become a farmer
+```
 
-That's it. No prompt needed:
-
-| You type | ANIMA does |
+| You paste | ANIMA does |
 |---|---|
-| `@anima` | Shows a menu of 8 video types → gives 3 story ideas → you reply `1 (Hindi) 30 seconds` |
-| `@anima 40s Hindi kids story about a firefly scared of the dark` | Skips the menus and goes straight to making it |
-| `@anima auto` | Picks a trending idea and makes everything without asking |
+| `rajendrakrdangi.github.io/anima` | Shows a menu of 8 video types → gives 3 story ideas → you reply `1 (Hindi) 30 seconds` |
+| `rajendrakrdangi.github.io/anima 40s kids story about a firefly scared of the dark` | Goes straight to making it |
+| `rajendrakrdangi.github.io/anima auto` | Picks a trending idea and makes everything without asking |
+
+> In **AI Studio**, turn on **Tools → URL context** first. If an AI says it can't open links,
+> use the plain-text version: `rajendrakrdangi.github.io/anima/anima.txt`
+
+**Prefer `@anima` inside Gemini?** Save it once as a skill: [download SKILL.md](https://github.com/rajendrakrdangi/anima/raw/main/gemini/SKILL.md),
+then in Gemini go to **Customize → Skills → Create ▸ Upload**. After that, choose **Task** in a new chat and type `@anima`.
 
 **What you get:** character sheet → script with timings → storyboard → **one continuous long video**
 (AI voice, or **your own recording** for monetization) → quality check → **YouTube SEO pack**
@@ -289,6 +294,7 @@ anima/
 │   └── scripts/anima.py       ← build pipeline (ffmpeg)
 ├── examples/                  ← ready-to-build storyboards
 ├── gemini/SKILL.md            ← one-file skill for the Gemini app (@anima)
+├── docs/                      ← short-link site rajendrakrdangi.github.io/anima (python tools/sync_pages.py)
 ├── gpt/instructions.md        ← ChatGPT Custom GPT setup
 ├── AGENTS.md                  ← entry point for non-Claude agents
 └── .claude-plugin/            ← Claude Code plugin marketplace manifest
