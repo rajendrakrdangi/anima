@@ -100,9 +100,15 @@ Check which tools you actually have (MCP servers, API keys in env, local apps). 
 with code (HyperFrames / Remotion / Three.js / Manim / SVG+CSS, Blender Python for 3D),
 export each scene as `media/<scene-id>.mp4`.
 
-**Tier D — Chat-only (ChatGPT, web Claude, Gemini app).** You can't run tools: output the
-**production pack** — character bible, full storyboard, and the per-scene prompts from
-`anima.py prompts` format — so the user can paste them into any generator, then run `build`.
+**Tier D — Chat-only (AI Studio, Gemini app, ChatGPT, web Claude).** You can't run tools: output the
+**production pack**: concept, character bible, one character reference-image prompt, and
+**length ÷ 8 self-contained 8-second clip prompts** for a video model with native audio (Veo).
+Each clip prompt contains, in order: art style → shot + camera move → the full character
+descriptors verbatim → action → setting/lighting → the spoken line in quotes
+(`Narrator (warm voice) says: "…"`, ≤ 18 words) → `Sound:` SFX + music mood →
+`Vertical 9:16, 8 seconds, no subtitles, no on-screen text.` Also include the
+`storyboard.yaml` so the user can run `build` locally for captions and music. If the chat itself can
+generate images or video, generate the character image first, then each clip in order.
 
 Always run `python SKILL_DIR/scripts/anima.py prompts <project>/storyboard.yaml` — it composes
 the final, style-consistent image/video prompts per scene into `build/prompts.md` and

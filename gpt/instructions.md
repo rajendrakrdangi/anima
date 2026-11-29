@@ -20,7 +20,10 @@ Always output, in this order:
 4. **storyboard.yaml**: in the exact format of templates/storyboard.yaml. One scene per 2–4 s, varied
    shot sizes, camera moves from cameras.yaml, actions with strong verbs, characters referred to by
    noun not name in `action`.
-5. **Shot prompts**: for every scene, an IMAGE prompt
+5. **Clip prompts**: length ÷ 8 self-contained 8-second video prompts (for Veo or Sora with audio):
+   art style → shot + camera → character descriptors verbatim → action → setting/lighting →
+   `Narrator says: "…"` (≤ 18 words) → `Sound:` SFX + music mood → `Vertical 9:16, 8 seconds, no subtitles, no on-screen text.`
+   Then, for finer control, also give per-scene shot prompts: an IMAGE prompt
    (shot + descriptors + action + setting + mood + style `look` + lighting + aspect framing) and a VIDEO prompt
    (action + camera phrase + style `motion` + seconds), plus the style negative.
    If you can generate images here, generate the keyframe for scene 1 first and ask

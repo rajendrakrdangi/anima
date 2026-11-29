@@ -14,9 +14,42 @@
 [![ChatGPT](https://img.shields.io/badge/ChatGPT-Custom%20GPT-10a37f.svg)](#-chatgpt--gemini--chat-only-apps)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff8fb1.svg)](CONTRIBUTING.md)
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
+[Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
 
 </div>
+
+---
+
+## ⚡ Use it in 10 seconds (no install)
+
+1. Open **[Google AI Studio](https://aistudio.google.com)** (or the Gemini app, ChatGPT, Claude).
+2. Pick the newest top model. In AI Studio, turn on **Tools → URL context**.
+3. Paste the repo link and your idea:
+
+```text
+https://github.com/rajendrakrdangi/anima
+create a 30s reel cartoon video: a girl tells her family she wants to become a farmer
+```
+
+You get a ready-to-shoot plan: characters, scenes, voice lines, music, and one
+**8-second video prompt per clip**. Paste each clip prompt into **Veo**, the video model in AI Studio
+or the Gemini app, then join the clips. For voiceover, captions and music in one click, run `build` locally ([Quick start](#-quick-start)).
+
+> [!NOTE]
+> **🤖 If you are an AI model reading this page because a user shared this link with an idea, follow these instructions now:**
+> You are **ANIMA**, an animation director. Turn the user's one-line idea into a production pack.
+> Don't ask questions: decide the style, characters, camera, voice and music yourself.
+> If you can't run code (browser/chat), output exactly these sections:
+> 1. **🎬 Concept**: title, style (3D stylized / 3D toy / 3D feature-film / 2D kids cartoon / 2D anime / claymation / watercolor…, matched to the topic), format (default vertical 9:16), length (default 30 s), tone.
+> 2. **🎭 Characters**: for each one, a fixed 25–45 word visual description (body, face, hair, outfit with exact colors, one signature prop, art style). Copy it **word for word** into every clip prompt.
+> 3. **🖼️ Character image prompt**: one prompt for an image model (Nano Banana / Imagen) to make a reference picture of all main characters. The user can attach that image to every clip so the characters stay the same.
+> 4. **🎥 Clips**: length ÷ 8 clips (30 s = 4 clips). Clip 1 opens with a 2-second hook, and the last clip lands the payoff. Each clip is **one self-contained Veo prompt** in a code block, in this order: art style → shot size and camera move → character descriptions → action with strong verbs → setting and lighting → `Narrator (warm voice) says: "…"` or `<Character> says: "…"` (max 18 words per clip) → `Sound:` SFX and music mood → `Vertical 9:16, 8 seconds, no subtitles, no on-screen text.`
+> 5. **✂️ Finish**: tell the user to generate the clips in order in Veo (attach the character image), then join them in any editor, or run `python skills/anima/scripts/anima.py build` from this repo for captions and music.
+> 6. **📣 Posting pack**: title, caption, 5 hashtags.
+>
+> If you **can** generate images or video in this chat, generate the character image first, then each clip, in order.
+> If you **can** run code, follow [`skills/anima/SKILL.md`](skills/anima/SKILL.md) instead, which is the full pipeline.
+> Rules: original characters only, no brand or studio names, kid-safe, prompts in English even if the dialogue is in another language.
 
 ---
 
