@@ -14,9 +14,36 @@
 [![ChatGPT](https://img.shields.io/badge/ChatGPT-Custom%20GPT-10a37f.svg)](#-chatgpt--gemini--chat-only-apps)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff8fb1.svg)](CONTRIBUTING.md)
 
-[Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
+[Gemini @anima](#-gemini-app-type-anima-get-a-full-video) · [Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
 
 </div>
+
+---
+
+## 🌟 Gemini app: type `@anima`, get a full video
+
+**[⬇️ Download the Gemini skill (SKILL.md)](https://github.com/rajendrakrdangi/anima/raw/main/gemini/SKILL.md)** (right-click → *Save link as*)
+
+1. Open **[Gemini](https://gemini.google.com)** and choose a model: Hydrogen, Neon, Argon or Carbon.
+2. Left side: **Customize → Skills** → the arrow next to **Create** → **Upload**. Drop in `SKILL.md` and click **Create**.
+3. **New chat** → choose **Task** → type **`@anima`** → Submit.
+
+That's it. No prompt needed:
+
+| You type | ANIMA does |
+|---|---|
+| `@anima` | Shows a menu of 8 video types → gives 3 story ideas → you reply `1 (Hindi) 30 seconds` |
+| `@anima 40s Hindi kids story about a firefly scared of the dark` | Skips the menus and goes straight to making it |
+| `@anima auto` | Picks a trending idea and makes everything without asking |
+
+**What you get:** character sheet → script with timings → storyboard → **one continuous long video**
+(AI voice, or **your own recording** for monetization) → quality check → **YouTube SEO pack**
+(3 titles, description, 15 tags, keywords, hashtags, pinned comment, a generated thumbnail,
+best time to post) → `episode 2` keeps the same characters for a series.
+
+**More than a basic "make a video" skill:** 10 art styles, 8 categories, character lock with
+a reference sheet, cinematic shot grammar, an own-voice timing mode, captions, a QA pass, series
+continuity, one-tap language versions, and a 16:9/9:16 switch.
 
 ---
 
@@ -261,6 +288,7 @@ anima/
 │   ├── templates/             ← storyboard + character sheet
 │   └── scripts/anima.py       ← build pipeline (ffmpeg)
 ├── examples/                  ← ready-to-build storyboards
+├── gemini/SKILL.md            ← one-file skill for the Gemini app (@anima)
 ├── gpt/instructions.md        ← ChatGPT Custom GPT setup
 ├── AGENTS.md                  ← entry point for non-Claude agents
 └── .claude-plugin/            ← Claude Code plugin marketplace manifest
