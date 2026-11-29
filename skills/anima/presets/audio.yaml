@@ -15,7 +15,7 @@ voices:
   spanish-female: es-ES-ElviraNeural
   portuguese-female: pt-BR-FranciscaNeural
   french-male: fr-FR-HenriNeural
-  german-female: de-DE-KatjaNeural
+  german-female: de-DE-TanjaNeural
   arabic-male: ar-SA-HamedNeural
   japanese-female: ja-JP-NanamiNeural
   indonesian-female: id-ID-GadisNeural
@@ -66,3 +66,38 @@ mix:
   duck: true           # sidechain-compress music under the voice
   loudness_lufs: -14   # social media standard
   fade_out: 1.5
+
+# Automatic voice casting per language (used when a character or the narrator has no `voice:`).
+# Kids get a higher pitch, elders a lower and slower voice; same-gender characters are varied by pitch.
+cast:
+  en: {female: en-US-AvaMultilingualNeural, male: en-US-AndrewMultilingualNeural, child: en-US-AnaNeural}
+  hi: {female: hi-IN-SwaraNeural, male: hi-IN-MadhurNeural}
+  bn: {female: bn-IN-TanishaaNeural, male: bn-IN-BashkarNeural}
+  ta: {female: ta-IN-PallaviNeural, male: ta-IN-ValluvarNeural}
+  te: {female: te-IN-ShrutiNeural, male: te-IN-MohanNeural}
+  mr: {female: mr-IN-AarohiNeural, male: mr-IN-ManoharNeural}
+  gu: {female: gu-IN-DhwaniNeural, male: gu-IN-NiranjanNeural}
+  kn: {female: kn-IN-SapnaNeural, male: kn-IN-GaganNeural}
+  ml: {female: ml-IN-SobhanaNeural, male: ml-IN-MidhunNeural}
+  en-in: {female: en-IN-NeerjaExpressiveNeural, male: en-IN-PrabhatNeural}
+  ur: {female: ur-PK-UzmaNeural, male: ur-PK-AsadNeural}
+  es: {female: es-MX-DaliaNeural, male: es-MX-JorgeNeural}
+  pt: {female: pt-BR-FranciscaNeural, male: pt-BR-AntonioNeural}
+  fr: {female: fr-FR-DeniseNeural, male: fr-FR-HenriNeural}
+  de: {female: de-DE-TanjaNeural, male: de-DE-ChristophNeural}
+  it: {female: it-IT-ElsaNeural, male: it-IT-DiegoNeural}
+  ru: {female: ru-RU-SvetlanaNeural, male: ru-RU-DmitryNeural}
+  tr: {female: tr-TR-EmelNeural, male: tr-TR-AhmetNeural}
+  ar: {female: ar-SA-ZariyahNeural, male: ar-SA-HamedNeural}
+  id: {female: id-ID-GadisNeural, male: id-ID-ArdiNeural}
+  ja: {female: ja-JP-NanamiNeural, male: ja-JP-KeitaNeural}
+  ko: {female: ko-KR-SunHiNeural, male: ko-KR-InJoonNeural}
+  zh: {female: zh-CN-XiaoxiaoNeural, male: zh-CN-YunxiNeural}
+  vi: {female: vi-VN-HoaiMyNeural, male: vi-VN-NamMinhNeural}
+  th: {female: th-TH-PremwadeeNeural, male: th-TH-NiwatNeural}
+  fil: {female: fil-PH-BlessicaNeural, male: fil-PH-AngeloNeural}
+  sw: {female: sw-KE-ZuriNeural, male: sw-KE-RafikiNeural}
+cast_age:
+  child: {pitch: 18, rate: 6}
+  elder: {pitch: -14, rate: -10}
+  adult: {pitch: 0, rate: 0}

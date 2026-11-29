@@ -2,7 +2,10 @@
 # Request: "30s Hindi cartoon reel: a girl tells her family she wants to be a farmer"
 # Every scene has a `motion:` block, so anima.py draws real animation itself:
 # walking, waving, expressions, blinking, lip-sync, growing plant, camera moves.
+# Characters speak their own `lines:` with auto-cast voices (Meera = child voice, Papa = male,
+# Dadi = older and slower) and only the speaker's mouth moves.
 # Want your own voice? Record the whole script, then set:  voiceover: assets/my-voice.mp3
+# Series: `anima.py series save storyboard.yaml` then `anima.py series new series.yaml ../episode-2`
 title: Meera the Little Farmer
 format: reel-9x16
 style: 2d-kids-cartoon
@@ -12,7 +15,7 @@ language: hi
 
 voice:
   engine: edge-tts
-  voice: hi-IN-SwaraNeural
+  voice: hi-IN-SwaraNeural   # narrator; characters are auto-cast (or set `voice:` per character)
   rate: "+4%"
 
 # voiceover: assets/my-voice.mp3     # one recording of the whole script (any language)
@@ -43,9 +46,10 @@ characters:
 
 scenes:
   - id: s01
-    narration: "पापा, मम्मी, दादी... मैं बड़ी होकर किसान बनूँगी!"
-    speaker: meera
+    lines:
+      - {who: meera, text: "पापा, मम्मी, दादी... मैं बड़ी होकर किसान बनूँगी!"}
     motion:
+      location: home-dining
       background: {preset: indoor, wall: "#ffe3b3", floor: "#c8a27c"}
       props:
         - {type: window, x: 0.5, y: 0.42, scale: 1.1}
@@ -62,9 +66,11 @@ scenes:
         - {who: mummy, do: expression, value: surprised, at: 1.3}
       camera: push-in
   - id: s02
-    narration: "सब हँस पड़े। पापा बोले, खेती आसान नहीं है, बेटा!"
-    speaker: papa
+    lines:
+      - {who: narrator, text: "सब हँस पड़े।"}
+      - {who: papa, text: "खेती आसान नहीं है, बेटा!"}
     motion:
+      location: home-living
       background: {preset: indoor, wall: "#ffe3b3", floor: "#c8a27c"}
       props:
         - {type: window, x: 0.5, y: 0.42, scale: 1.1}
@@ -83,6 +89,7 @@ scenes:
   - id: s03
     narration: "अगले दिन मीरा ने बालकनी में एक छोटा सा बीज बोया।"
     motion:
+      location: garden
       background: {preset: outdoor, time: morning, ground_type: grass, village: true}
       props:
         - {type: fence, x: 0.5, width: 2.4, scale: 0.8}
@@ -131,7 +138,9 @@ scenes:
         - {who: meera, do: celebrate, at: 1.8, dur: 1.6}
       camera: crash-zoom
   - id: s06
-    narration: "पूरा परिवार गर्व से मुस्कुराया। छोटी शुरुआत ही बड़े सपनों की पहली सीढ़ी है।"
+    lines:
+      - {who: dadi, text: "शाबाश मेरी नन्ही किसान!"}
+      - {who: narrator, text: "छोटी शुरुआत ही बड़े सपनों की पहली सीढ़ी है।"}
     pop: "सपने बड़े रखो!"
     motion:
       background: {preset: outdoor, time: sunset, ground_type: grass, village: true}

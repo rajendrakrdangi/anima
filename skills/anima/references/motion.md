@@ -58,6 +58,9 @@ motion:
 - `time`: `day` `morning` `sunset` `evening` `night` (night adds stars and a moon)
 - `ground_type`: `grass` `field` `sand` `dirt` `snow` `road`
 - Options: `village: true`, `path: true`, `clouds: 4`, and for indoor scenes `wall` and `floor` colors
+- `weather`: `rain` `storm` (rain plus lightning flashes) `snow` `leaves`. Rain greys out a daytime sky.
+- `location: <name>`: reuse a set saved in the series bible (`anima.py series save`). Keys you add,
+  like `background: {weather: rain}`, are merged on top.
 
 **Props:** `tree` `pine` `bush` `flower` `house` `hut` `barn` `fence` `rock` `pot_plant` `crops` `table` `chalkboard`
 `window` `picture` `lamp` `sofa` `sun` `moon` `star_burst`

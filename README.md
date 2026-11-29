@@ -98,6 +98,9 @@ animation itself**. It runs in any Python sandbox, including Gemini Task mode, C
 - 🌍 **Any language:** captions pick a font for the writing system (Devanagari, Arabic, CJK, Tamil, Bengali, Thai…)
 - 💥 **Pop words** for big moments ("NEVER GIVE UP!", "मेहनत रंग लाई!")
 - 🎤 **Your own voiceover:** one recording is split into scenes automatically and timed to captions and mouths
+- 🎭 **Character voices:** write `lines:` (narrator + characters). Each character is auto-cast a distinct voice in any of 27 languages, and only the speaker's mouth moves
+- 📺 **Series memory:** `series save` freezes the characters, voices, look and sets. `series new` starts episode 2 already consistent
+- 🌧️ **Weather:** rain, storm, snow and falling leaves
 
 Full schema: [`references/motion.md`](skills/anima/references/motion.md) · Try it: `python skills/anima/scripts/motion.py demo out.mp4`
 
@@ -297,6 +300,8 @@ python $A voice   my-video/storyboard.yaml         # → narration + word timing
 python $A build   my-video/storyboard.yaml         # → out/<title>.mp4 + .srt
 python $A build   my-video/storyboard.yaml --draft # half-res, fast preview
 python $A check   my-video/storyboard.yaml         # pacing checks + contact sheet
+python $A series save my-video/storyboard.yaml     # freeze cast, voices, look, sets -> series.yaml
+python $A series new  my-video/series.yaml ep2 --title "Episode 2"   # next episode, same world
 ```
 
 <details>
@@ -360,6 +365,7 @@ anima/
 
 - [ ] Provider adapters: one command to generate all shots via fal / Replicate / ComfyUI
 - [x] Code-drawn 2D animation with lip-sync (motion engine)
+- [x] Per-character voices + series memory
 - [ ] Lip-sync pass for video-model clips
 - [ ] Character LoRA training helper for perfect consistency
 - [ ] More styles: comic book, ukiyo-e, chibi, noir, isometric

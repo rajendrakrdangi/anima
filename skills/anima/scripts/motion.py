@@ -698,6 +698,11 @@ class Stage:
         self.bg = bg
         self.indoor = bg.get("preset", "outdoor") in ("indoor", "room", "classroom", "kitchen", "bedroom")
         self.time = bg.get("time", "day")
+        self.weather = None if self.indoor else bg.get("weather")
+        if self.weather in ("rain", "storm") and self.time != "night":
+            bg.setdefault("sky_top", "#5d6b7d")
+            bg.setdefault("sky_bottom", "#9aa7b5")
+            bg.setdefault("sun", False)
         self.ground_y = self.my * H + H * float(bg.get("ground", .74 if H > W else .84))
         self.unit = unit
         s = unit * .62  # kid height in px = prop scale reference
@@ -924,6 +929,8 @@ def render_scene(spec, out, W, H, fps, seconds, puppets=None, audio=None, audio_
                 ly = max(0, min(stage.WH - ch, ly))
                 im = layer.resize((W, H), Image.BILINEAR, box=(lx, ly, lx + cw, ly + ch))
                 frame = im if frame is None else Image.alpha_composite(frame, im)
+            if stage.weather:
+                frame = _weather(frame, stage.weather, t, W, H)
             if spec.get("vignette", True):
                 frame = Image.alpha_composite(frame, _vignette(W, H))
             proc.stdin.write(frame.convert("RGB").tobytes())
@@ -935,6 +942,36 @@ def render_scene(spec, out, W, H, fps, seconds, puppets=None, audio=None, audio_
     if proc.returncode:
         raise RuntimeError("ffmpeg failed while encoding motion scene")
     return out
+
+
+def _weather(frame, kind, t, W, H):
+    """Rain / storm / snow particles in screen space (deterministic per frame time)."""
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov, "RGBA")
+    rnd = random.Random(42)
+    if kind in ("rain", "storm"):
+        n = 180 if kind == "storm" else 120
+        for _ in range(n):
+            x0, y0, sp = rnd.uniform(0, W * 1.2), rnd.uniform(0, H), rnd.uniform(1.6, 2.4) * H
+            y = (y0 + t * sp) % (H + 80) - 40
+            x = (x0 - t * sp * .18) % (W * 1.2) - W * .1
+            ln = H * .035
+            d.line([(x, y), (x - ln * .18, y + ln)], fill=(220, 235, 255, 150), width=max(2, W // 540))
+        if kind == "storm" and (t % 4.0) < .12:
+            d.rectangle([0, 0, W, H], fill=(255, 255, 255, 120))
+    elif kind == "snow":
+        for _ in range(110):
+            x0, y0, sp, r = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(.08, .16) * H, rnd.uniform(2, 6) * W / 1080
+            y = (y0 + t * sp) % (H + 20) - 10
+            x = x0 + math.sin(t * 1.3 + y0) * W * .02
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 220))
+    elif kind == "leaves":
+        for _ in range(24):
+            x0, y0, sp = rnd.uniform(0, W), rnd.uniform(0, H), rnd.uniform(.06, .12) * H
+            y = (y0 + t * sp) % (H + 40) - 20
+            x = (x0 + t * W * .05 + math.sin(t * 2 + y0) * W * .03) % W
+            d.ellipse([x - 9, y - 5, x + 9, y + 5], fill=(240, 140, 40, 230))
+    return Image.alpha_composite(frame, ov)
 
 
 _VIG = {}

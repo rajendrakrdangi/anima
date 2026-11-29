@@ -150,6 +150,15 @@ can preview timing first.
   at the top level. The builder splits it into scenes automatically (using Whisper word timings when
   available, otherwise sentence pauses plus script length) and times the captions and lip-sync to it.
   Any language works.
+- **Character voices:** give a scene `lines:` instead of `narration:`:
+  ```yaml
+  lines:
+    - {who: narrator, text: "Everyone laughed."}
+    - {who: papa, text: "Farming is not easy, beta!"}
+  ```
+  Every character is **auto-cast** a distinct voice in the story's language: kids higher, elders
+  lower and slower, same-gender characters varied by pitch. Override it with `voice:`/`rate:`/`pitch:`/`gender:`
+  on the character. With `motion:` scenes, only the character speaking a line moves their mouth.
 - `anima.py voice <storyboard>` — free neural TTS (edge-tts, 400+ voices, 100+ languages)
   with exact **word timestamps** for captions. Uses per-scene `speaker` → character voice.
 - Using ElevenLabs/other TTS instead? Save `media/voice/<scene-id>.mp3` and set
@@ -170,6 +179,17 @@ Renders every scene at the target resolution/fps, applies camera moves and trans
 places voice lines on the timeline, mixes music (ducked) + SFX, normalizes loudness
 to −14 LUFS (social standard), burns animated captions, and writes
 `<project>/out/<slug>.mp4` + `.srt`.
+
+## 7b. Series memory: episode 2 looks and sounds the same
+
+After the first episode, run `python SKILL_DIR/scripts/anima.py series save <project>/storyboard.yaml`.
+This writes `series.yaml`, a **series bible** with the characters (descriptors, puppets, and **locked voices**),
+style, format, language, captions, music and every **location** used (background plus props).
+
+For the next episode run `anima.py series new <project>/series.yaml <new-folder> --title "..."`. The new
+storyboard has `series: ../path/series.yaml` and inherits all of that. Write only the new story; reuse sets
+with `motion: {location: garden}`, and vary them with `background: {weather: rain}`.
+In chat-only mode, print the series bible as a YAML block and ask the user to paste it into the next chat.
 
 ## 8. QA — look before you deliver
 

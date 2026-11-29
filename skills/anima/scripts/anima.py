@@ -18,6 +18,7 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -108,6 +109,19 @@ class Project:
             sys.exit(f"Storyboard not found: {self.sb_path}")
         self.dir = self.sb_path.parent
         self.sb = load_yaml(self.sb_path)
+        self.series, self.series_path = {}, None
+        if self.sb.get("series"):
+            sp = Path(self.sb["series"])
+            self.series_path = sp if sp.is_absolute() else self.dir / sp
+            if not self.series_path.exists():
+                sys.exit(f"series file not found: {self.series_path}")
+            self.series = load_yaml(self.series_path)
+            for k in SERIES_KEYS:  # episode inherits the series look, voice and format
+                if k in self.series and k not in self.sb:
+                    self.sb[k] = self.series[k]
+            own = {c.get("id") for c in (self.sb.get("characters") or [])}
+            self.sb["characters"] = list(self.sb.get("characters") or []) + [
+                c for c in (self.series.get("characters") or []) if c.get("id") not in own]
         self.build = self.dir / "build"
         self.out = self.dir / "out"
         formats = load_yaml(PRESETS / "formats.yaml")
@@ -124,6 +138,8 @@ class Project:
             sys.exit("Storyboard has no scenes.")
         for i, s in enumerate(self.scenes):
             s.setdefault("id", f"s{i + 1:02d}")
+            if s.get("lines") and not s.get("narration"):
+                s["narration"] = " ".join(x["text"] for x in scene_lines(s))
         self.chars = {c["id"]: c for c in (self.sb.get("characters") or []) if c.get("id")}
 
     def path(self, p: str | None) -> Path | None:
@@ -142,18 +158,86 @@ class Project:
                 return p
         return None
 
-    def voice_for(self, scene: dict) -> tuple[str, str, str]:
+    # ------------------------------------------------------------- voices
+    def lang_cast(self) -> dict:
+        cast = self.audio.get("cast") or {}
+        lang = str(self.sb.get("language", "en")).lower()
+        return cast.get(lang) or cast.get(lang.split("-")[0]) or cast.get("en", {})
+
+    def narrator_voice(self) -> str:
+        v = self.sb.get("voice") or {}
+        if v.get("voice"):
+            return v["voice"]
+        lang = str(self.sb.get("language", "en")).lower()
+        if not lang.startswith("en"):
+            return self.lang_cast().get("female") or self.style.get("voice")
+        return self.style.get("voice") or "en-US-AndrewMultilingualNeural"
+
+    def auto_cast(self) -> dict:
+        """Give every character a distinct voice in the story's language (kids higher, elders slower)."""
+        if hasattr(self, "_cast"):
+            return self._cast
+        lc, ages = self.lang_cast(), self.audio.get("cast_age") or {}
+        seen, self._cast = {}, {}
+        for cid, c in self.chars.items():
+            pup = c.get("puppet") or {}
+            kind = pup.get("kind", "kid")
+            age = "elder" if kind == "elder" else "adult" if kind == "adult" else "child"
+            g = c.get("gender")
+            if not g:
+                fem = pup.get("dress") or pup.get("hair") in ("bob", "ponytail", "pigtails", "bun", "long") \
+                    or "bow" in (pup.get("accessory") or [])
+                g = "female" if fem else "male"
+            if c.get("voice"):
+                self._cast[cid] = (c["voice"], c.get("rate"), c.get("pitch"))
+                continue
+            kidvoice = age == "child" and lc.get("child")
+            voice = lc.get("child") if kidvoice else (lc.get(g) or lc.get("female"))
+            adj = {} if kidvoice else ages.get(age, {})
+            n = seen.get((voice, age), 0)
+            seen[(voice, age)] = n + 1
+            pitch = int(adj.get("pitch", 0)) + (7 * ((n + 1) // 2) * (-1 if n % 2 else 1) if n else 0)
+            rate = int(adj.get("rate", 0))
+            self._cast[cid] = (voice, f"{rate:+d}%", f"{pitch:+d}Hz")
+        return self._cast
+
+    def voice_for(self, scene: dict, who: str | None = None) -> tuple[str, str, str]:
         v = self.sb.get("voice") or {}
         tone = (self.audio.get("tones") or {}).get(self.sb.get("tone", ""), {})
-        voice = v.get("voice") or self.style.get("voice") or "en-US-AndrewMultilingualNeural"
-        spk = scene.get("speaker")
-        if spk and spk in self.chars and self.chars[spk].get("voice"):
-            voice = self.chars[spk]["voice"]
-        voice = scene.get("voice", voice)
+        voice = self.narrator_voice()
+        rate = v.get("rate", tone.get("rate", "+0%"))
+        pitch = v.get("pitch", tone.get("pitch", "+0Hz"))
+        spk = who or scene.get("speaker")
+        if spk and spk in self.chars and spk != "narrator":
+            cv, cr, cp = self.auto_cast()[spk]
+            voice = cv
+            rate = cr or rate
+            pitch = cp or pitch
+        if not who:
+            voice = scene.get("voice", voice)
+            rate, pitch = scene.get("rate", rate), scene.get("pitch", pitch)
         voice = (self.audio.get("voices") or {}).get(voice, voice)  # allow aliases
-        rate = scene.get("rate", v.get("rate", tone.get("rate", "+0%")))
-        pitch = scene.get("pitch", v.get("pitch", tone.get("pitch", "+0Hz")))
         return voice, rate, pitch
+
+
+SERIES_KEYS = ("style", "format", "language", "tone", "voice", "music", "captions", "caption_font", "fps")
+
+
+def scene_lines(s: dict) -> list[dict]:
+    """Dialogue lines: [{who, text}]; plain `narration` becomes one line by the scene speaker/narrator."""
+    if s.get("lines"):
+        out = []
+        for ln in s["lines"]:
+            if isinstance(ln, dict):
+                who, text = ln.get("who", "narrator"), ln.get("text", ln.get("say", ""))
+            elif ":" in str(ln):  # "papa: text" shorthand
+                who, _, text = str(ln).partition(":")
+            else:
+                who, text = "narrator", str(ln)
+            out.append({"who": str(who).strip(), "text": str(text).strip()})
+        return [x for x in out if x["text"]]
+    t = (s.get("narration") or "").strip()
+    return [{"who": s.get("speaker") or "narrator", "text": t}] if t else []
 
 
 # ----------------------------------------------------------------- styles / init
@@ -181,6 +265,86 @@ def cmd_init(args) -> None:
     sb_path.write_text(text, encoding="utf-8")
     log(f"created {sb_path}")
     log("next: edit the storyboard, then run `prompts`, add media/, `voice`, `build`")
+
+
+# ----------------------------------------------------------------- series memory
+def cmd_series_save(args) -> None:
+    """Freeze characters (with their voices), look and recurring sets into a reusable series bible."""
+    pj = Project(args.storyboard)
+    out = Path(args.out).resolve() if args.out else (pj.series_path or pj.dir / "series.yaml")
+    old = load_yaml(out) if out.exists() else {}
+    cast = pj.auto_cast()
+    chars = []
+    for cid, c in pj.chars.items():
+        c = dict(c)
+        v, r, pt = cast[cid]
+        c.setdefault("voice", v)
+        if r and "rate" not in c:
+            c["rate"] = r
+        if pt and "pitch" not in c:
+            c["pitch"] = pt
+        chars.append(c)
+    locs, seen = dict(old.get("locations") or {}), {}
+    for sc in pj.scenes:
+        m = sc.get("motion") or {}
+        if not m.get("background"):
+            continue
+        setp = {"background": m["background"], "props": [p for p in (m.get("props") or [])
+                                                         if p.get("type") not in ("star_burst",)]}
+        key = json.dumps(setp, sort_keys=True)
+        if key in seen:
+            continue
+        name = m.get("location") or slug(str(m["background"].get("preset", "set")) + "-" + str(m["background"].get("time", "")) + "-" + sc["id"])
+        seen[key] = name
+        locs.setdefault(name, setp)
+    bible = {"series": old.get("series") or pj.sb.get("series_title") or pj.sb.get("title", "My Series")}
+    for k in SERIES_KEYS:
+        if k in pj.sb:
+            bible[k] = pj.sb[k]
+    bible["characters"] = chars
+    bible["locations"] = locs
+    eps = list(old.get("episodes") or [])
+    rel = os.path.relpath(pj.sb_path, out.parent).replace("\\", "/")
+    if not any(e.get("file") == rel for e in eps):
+        eps.append({"n": len(eps) + 1, "title": pj.sb.get("title", ""), "file": rel})
+    bible["episodes"] = eps
+    out.write_text("# ANIMA series bible: characters, voices, look and sets shared by every episode.\n"
+                   "# New episode: python anima.py series new <this file> <episode-folder> --title \"...\"\n"
+                   + yaml.safe_dump(bible, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
+    log(f"series bible -> {out}  ({len(chars)} characters, {len(locs)} locations, {len(eps)} episodes)")
+
+
+def cmd_series_new(args) -> None:
+    """Start the next episode: same cast, voices, style and sets; you only write the new story."""
+    sp = Path(args.series).resolve()
+    bible = load_yaml(sp)
+    d = Path(args.dir).resolve()
+    sb_path = d / "storyboard.yaml"
+    if sb_path.exists():
+        sys.exit(f"{sb_path} already exists")
+    (d / "media").mkdir(parents=True, exist_ok=True)
+    (d / "assets").mkdir(exist_ok=True)
+    n = len(bible.get("episodes") or []) + 1
+    rel = os.path.relpath(sp, d).replace("\\", "/")
+    cast = [c["id"] for c in bible.get("characters") or []]
+    locs = list((bible.get("locations") or {}).keys())
+    loc = locs[0] if locs else None
+    hero = cast[0] if cast else "hero"
+    scene = {"id": "s01", "lines": [{"who": "narrator", "text": "..."}, {"who": hero, "text": "..."}]}
+    if loc:
+        scene["motion"] = {"location": loc, "cast": [{"id": hero, "x": 0.5}],
+                           "actions": [{"who": hero, "do": "wave", "at": 0.5, "dur": 1}], "camera": "push-in"}
+    sb = {"title": args.title or f"{bible.get('series', 'Episode')} - Episode {n}", "series": rel,
+          "episode": n, "target_seconds": 45, "scenes": [scene]}
+    head = (f"# Episode {n} of '{bible.get('series')}'. Characters, voices, style, format and sets come from the series file.\n"
+            f"# Cast ids: {', '.join(cast)}\n# Saved locations (use motion: {{location: <name>}}): {', '.join(locs) or '-'}\n")
+    sb_path.write_text(head + yaml.safe_dump(sb, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    eps = list(bible.get("episodes") or [])
+    eps.append({"n": n, "title": sb["title"], "file": os.path.relpath(sb_path, sp.parent).replace("\\", "/")})
+    bible["episodes"] = eps
+    sp.write_text(sp.read_text(encoding="utf-8").split("series:")[0] +
+                  yaml.safe_dump(bible, allow_unicode=True, sort_keys=False, width=110), encoding="utf-8")
+    log(f"episode {n} -> {sb_path}")
 
 
 # ----------------------------------------------------------------- prompts
@@ -421,8 +585,12 @@ def cmd_voice(args, pj: Project | None = None) -> None:
         if not text or engine == "none":
             meta_p.unlink(missing_ok=True)
             continue
-        voice, rate, pitch = pj.voice_for(s)
-        key = {"text": text, "voice": voice, "rate": rate, "pitch": pitch}
+        lines = scene_lines(s)
+        multi = bool(s.get("lines"))
+        casted = [dict(ln, voice=pj.voice_for(s, ln["who"] if multi else None)) for ln in lines]
+        voice, rate, pitch = casted[0]["voice"]
+        key = {"text": text, "voice": voice, "rate": rate, "pitch": pitch,
+               "lines": [[c["who"], c["text"], list(c["voice"])] for c in casted]}
         mp3 = vdir / f"{s['id']}.mp3"
         if meta_p.exists() and mp3.exists():
             old = json.loads(meta_p.read_text(encoding="utf-8"))
@@ -432,13 +600,32 @@ def cmd_voice(args, pj: Project | None = None) -> None:
             import edge_tts  # noqa: F401
         except ImportError:
             sys.exit("edge-tts not installed: pip install edge-tts   (or set voice.engine: none and provide audio:)")
-        log(f"voice {s['id']} ({voice}) ...")
-        words = _tts_with_retry(text, voice, rate, pitch, mp3)
+        gap = float(pj.sb.get("line_gap", 0.18))
+        words, segs, parts, t0 = [], [], [], 0.0
+        for k, c in enumerate(casted):
+            v_, r_, p_ = c["voice"]
+            part = mp3 if len(casted) == 1 else vdir / f"{s['id']}_{k}.mp3"
+            tag = "" if len(casted) == 1 else f".{k}"
+            log(f"voice {s['id']}{tag} {c['who']} ({v_} {r_} {p_}) ...")
+            w = _tts_with_retry(c["text"], v_, r_, p_, part)
+            d = probe_duration(part)
+            if not w:
+                w = _whisper_words(part) or _even_words(c["text"], d)
+            w = _align_to_script(w, c["text"])
+            words += [dict(x, start=x["start"] + t0, end=x["end"] + t0) for x in w]
+            segs.append({"who": c["who"], "start": round(t0, 3), "end": round(t0 + d, 3)})
+            parts.append(part)
+            t0 += d + gap
+        if len(parts) > 1:
+            ins = []
+            for part in parts:
+                ins += ["-i", part]
+            fc = "".join(f"[{i}:a]aresample=24000,aformat=channel_layouts=mono,apad=pad_dur={gap}[a{i}];"
+                         for i in range(len(parts)))
+            fc += "".join(f"[a{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[out]"
+            ff([*ins, "-filter_complex", fc, "-map", "[out]", "-c:a", "libmp3lame", "-q:a", "3", mp3])
         dur = probe_duration(mp3)
-        if not words:
-            words = _whisper_words(mp3) or _even_words(text, dur)
-        words = _align_to_script(words, text)
-        meta = dict(key, file=str(mp3), duration=dur, words=words, source="edge-tts")
+        meta = dict(key, file=str(mp3), duration=dur, words=words, segments=segs, source="edge-tts")
         meta_p.write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
     log("voice ready")
 
@@ -494,7 +681,8 @@ def make_timeline(pj: Project) -> dict:
         rows.append({"id": s["id"], "start": round(start, 3), "duration": round(dur, 3),
                      "overlap_in": ov[i], "voice": vm["file"] if vm else None,
                      "voice_start": round(start + (0.05 if vm else 0), 3),
-                     "words": vm["words"] if vm else []})
+                     "words": vm["words"] if vm else [],
+                     "segments": vm.get("segments", []) if vm else []})
         t = start + dur
     tl = {"total": round(t, 3), "scenes": rows}
     pj.build.mkdir(exist_ok=True)
@@ -520,10 +708,24 @@ def render_scene(pj: Project, s: dict, dur: float, out: Path, W: int, H: int, fp
                 if c.get("sprite") and c["id"] not in puppets:
                     puppets[c["id"]] = {"sprite": str(pj.path(c["sprite"]))}
             spec = dict(s["motion"])
+            loc = (pj.series.get("locations") or {}).get(spec.get("location")) if spec.get("location") else None
+            if loc:  # reuse a saved set: same background + props in every episode
+                spec = {**loc, **{k: v for k, v in spec.items() if k != "location"}}
+                if isinstance(loc.get("background"), dict) and isinstance(s["motion"].get("background"), dict):
+                    spec["background"] = {**loc["background"], **s["motion"]["background"]}
+                if "props" in loc and "props" in s["motion"]:
+                    spec["props"] = list(loc["props"]) + list(s["motion"]["props"])
             if s.get("speaker") and "speaker" not in spec:
                 spec["speaker"] = s["speaker"]
             if "camera" not in spec and s.get("camera"):
                 spec["camera"] = s["camera"]
+            lead0 = max(0.0, row["voice_start"] - row["start"]) if row else 0.0
+            segs = [g for g in (row or {}).get("segments", []) if g["who"] != "narrator"]
+            if segs:  # lip-sync exactly the character who says each line
+                spec["speaker"] = []
+                spec["actions"] = list(spec.get("actions") or []) + [
+                    {"who": g["who"], "do": "talk", "at": g["start"] + lead0, "dur": g["end"] - g["start"]}
+                    for g in segs]
             audio, a_start, lead = None, 0.0, 0.0
             if voiceover and row:
                 audio, a_start = voiceover, row["start"]
@@ -928,6 +1130,17 @@ def main() -> None:
         q = sub.add_parser(name)
         q.add_argument("storyboard")
         q.set_defaults(fn=fn)
+    se = sub.add_parser("series", help="series memory: save a bible / start the next episode")
+    ss = se.add_subparsers(dest="sub", required=True)
+    q = ss.add_parser("save")
+    q.add_argument("storyboard")
+    q.add_argument("--out")
+    q.set_defaults(fn=cmd_series_save)
+    q = ss.add_parser("new")
+    q.add_argument("series")
+    q.add_argument("dir")
+    q.add_argument("--title")
+    q.set_defaults(fn=cmd_series_new)
     b = sub.add_parser("build")
     b.add_argument("storyboard")
     b.add_argument("--draft", action="store_true", help="half resolution, fast encode")
