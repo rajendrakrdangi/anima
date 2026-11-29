@@ -66,7 +66,7 @@ continuity, one-tap language versions, and a 16:9/9:16 switch.
 | Platform | Setup (once) | Then type |
 |---|---|---|
 | **Gemini app** (Hydrogen / Neon / Argon / Carbon) | Customize → Skills → Create ▸ **Upload** `SKILL.md` → Create | New chat → **Task** → `@anima` |
-| **Gemini code sandbox** (for long, watermark-free videos) | Same as above. If the sandbox is offline, also attach `anima-kit.zip` to the chat | `@anima 40s Hindi kids story, own-voice` |
+| **Gemini code sandbox** (for long, **watermark-free** videos) | Same as above, **and attach `anima-kit.zip`** to the chat | `@anima code animation, 40s Hindi kids story` |
 | **Google AI Studio** | Tools → **URL context** on | `rajendrakrdangi.github.io/anima` + your idea |
 | **ChatGPT** | Custom GPT with [`gpt/instructions.md`](gpt/instructions.md), *or* attach `anima-kit.zip` to the chat (code interpreter) | your idea |
 | **Claude.ai / Desktop** | Upload `anima-claude-skill.zip` as a skill | your idea |
@@ -392,6 +392,12 @@ agent can reach. With none, it still builds a video from code-rendered scenes or
 <details><summary><b>Can I use my own character?</b></summary>
 Yes. Give the agent your image. It writes a frozen descriptor from it and passes the image as
 a reference to every generation.
+</details>
+<details><summary><b>Why does my Gemini video have a watermark?</b></summary>
+That video was made by Google's <b>Veo</b> model, which marks every video it creates (a visible watermark
+plus an invisible SynthID). ANIMA doesn't remove those marks. Instead, ANIMA's default engine draws the
+animation itself with code, so there is <b>no watermark in the first place</b>. In Gemini: attach
+<code>anima-kit.zip</code> and say <i>"code animation"</i>. If the skill ever picks Veo, reply <i>"code"</i> to re-render.
 </details>
 <details><summary><b>Can I monetize the videos?</b></summary>
 Your content is yours. Check the terms of the image/video model you used and use royalty-free music.

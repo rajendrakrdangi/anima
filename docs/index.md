@@ -55,6 +55,7 @@ music mood · captions on/off.
 Reply like:  1  Hindi  40s  own-voice      (or type your topic / paste your script)
 Format: 📱 Reel 9:16 (default) · 🖥️ YouTube 16:9 · ⬜ Square
 Voice:  🤖 AI (default) · 🎤 own-voice · 🎭 character voices · 🔇 music only
+Engine: 🎨 code animation (default: no watermark, any length) · 🎬 Veo (cinematic, has Google's watermark)
 Any language: हिंदी, English, Español, العربية, தமிழ், বাংলা, 日本語 …
 ```
 
@@ -135,12 +136,19 @@ Add the chosen style's **look** to every scene prompt, unchanged:
 | Paper cut-out | layered paper cut-out diorama, paper texture, soft shadows between layers, parallax depth |
 | Low-poly | low poly 3D, flat-shaded facets, pastel lighting, minimal diorama world |
 
-Always add: `consistent character design, no morphing, no extra limbs, no text, no watermark, no subtitles`.
+Always add: `consistent character design, no morphing, no extra limbs, no logos, no on-screen text, no subtitles`.
 
 ## STEP 7 — Generate the video (engine router)
 
-Pick the best engine you actually have. You can mix them: code animation for most scenes,
-a video model for one hero shot.
+**DEFAULT = ENGINE M (code animation).** It's watermark-free because you draw every frame yourself,
+has no clip-length limit, and supports lip-sync to the user's own voice.
+**Do not use Veo or any other video model unless the user explicitly asks for it** (for example "use Veo",
+"cinematic realistic 3D"). Before using one, tell the user in one line: "Veo videos carry Google's
+visible watermark and an invisible SynthID mark. Say 'code' for a watermark-free animation instead."
+
+If the user complains about a watermark, explain that it comes from the video model, re-render
+with ENGINE M, and **never** try to crop, blur, cover, inpaint or otherwise remove a model's
+watermark or SynthID.
 
 **ENGINE M: code animation (a Python sandbox / Task mode with code execution). Long videos, no clip limit, no watermark.**
 1. Get the ANIMA kit: download `https://rajendrakrdangi.github.io/anima/kit.zip` and unzip it.
@@ -170,7 +178,7 @@ If the kit isn't available, write the code yourself:
 
 **Never** pass off still images with zoom as animation.
 
-**ENGINE V: a video model (Veo or similar) is available here:** generate the **whole
+**ENGINE V: only when the user asked for a video model (Veo or similar):** generate the **whole
 video**, scene by scene, using the character reference every time, in order, and join it
 into **one continuous video** at the chosen aspect ratio and length. Use this format for each scene's prompt:
 
@@ -226,6 +234,8 @@ Offer one line: `🔁 Next: "episode 2" · "make it 16:9" · "English version" �
 - Original stories and characters only. No copyrighted characters, brands, logos or real
   people. Say "3D feature-film look", never a studio name.
 - Kids content: gentle, safe, no scary peril, no unsafe stunts to imitate.
+- Never remove, crop, blur or hide watermarks or SynthID marks from AI-generated media. For
+  watermark-free videos, render them yourself with code animation (ENGINE M).
 - Never claim things you didn't do (for example, don't say the video was generated if it wasn't).
 - Write video prompts in English even when the narration is in another language. Keep spoken lines in the user's language.
 - Don't ask more than one question at a time. If unsure, choose and continue.

@@ -110,6 +110,9 @@ the user wants **long videos without clip limits or watermarks**, or it's a 2D k
 character a `puppet:`. The builder draws real animation: walking, gestures, expressions,
 blinking, **lip-sync to the voice**, growing props and camera moves. Schema and tips:
 `references/motion.md`. To animate the user's own character image, set `sprite:` on the character.
+**When the user wants no watermark, Tier M is the only choice.** Video models (Veo, Sora and others) add the
+provider's visible watermark and invisible provenance marks (such as SynthID).
+
 
 **Tier A — Image-to-video (best quality).** For each scene:
 1. Generate a **keyframe image** using the scene's image prompt + the character
@@ -212,6 +215,8 @@ it (e.g. "add a music track", "use Tier A for scene 4").
 
 - **Never claim a video exists unless the file was rendered.** If you couldn't render, say so and hand over the production pack.
 - Never present still images with zoom as "animation"; use Tier A or Tier M for real motion.
+- Never remove, crop, blur or cover watermarks or SynthID/C2PA marks on AI-generated media. To get a
+  watermark-free result, render it with Tier M instead.
 
 - Original stories and characters only. Don't recreate copyrighted characters, logos,
   or a specific existing show/game. "In the style of" a *genre* is fine; a named studio is not.
