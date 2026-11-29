@@ -35,6 +35,12 @@ except ImportError:
     sys.exit("Missing dependency: pip install pyyaml edge-tts")
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    import motion as MOTION  # code-drawn 2D animation engine
+except Exception as _e:  # numpy/Pillow missing -> motion scenes fall back to placeholders
+    MOTION = None
+    _MOTION_ERR = _e
 PRESETS = SKILL_DIR / "presets"
 MEDIA_EXT_VIDEO = (".mp4", ".mov", ".webm", ".mkv", ".gif")
 MEDIA_EXT_IMAGE = (".png", ".jpg", ".jpeg", ".webp")
@@ -306,10 +312,99 @@ def _align_to_script(words: list[dict], text: str) -> list[dict]:
     return [dict(w, word=t) for w, t in zip(words, toks)]
 
 
+def _silences(path: Path) -> list[tuple[float, float]]:
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(path), "-af", "silencedetect=noise=-32dB:d=0.2",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    st = [float(x) for x in re.findall(r"silence_start: (-?[\d.]+)", r.stderr)]
+    en = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    return list(zip(st, en))
+
+
+def align_voiceover(pj: Project, vo: Path) -> dict:
+    """Split ONE uploaded voiceover (any language) into scene spans + caption word timings.
+    Uses faster-whisper words when available, else pauses (silencedetect) + script length."""
+    dur = probe_duration(vo)
+    texts = [(s.get("narration") or "").strip() for s in pj.scenes]
+    weights = [max(1, len(t)) for t in texts]
+    sil = _silences(vo)
+    sp_a = sil[0][1] if sil and sil[0][0] <= 0.05 else 0.0
+    sp_b = sil[-1][0] if sil and sil[-1][1] >= dur - 0.08 else dur
+    mids = [(a + b) / 2 for a, b in sil if a > sp_a + 0.1 and b < sp_b - 0.1]
+    wwords = _whisper_words(vo)
+    nscript = sum(len(t.split()) for t in texts)
+    bounds = []
+    if wwords and nscript and abs(len(wwords) - nscript) <= max(3, 0.15 * nscript):
+        k = 0
+        for t in texts[:-1]:
+            k += len(t.split())
+            k2 = min(k, len(wwords) - 1)
+            bounds.append((wwords[k2 - 1]["end"] + wwords[k2]["start"]) / 2)
+        src = "whisper"
+    else:
+        total, cum, targets = sum(weights), 0, []
+        for w in weights[:-1]:
+            cum += w
+            targets.append(sp_a + (sp_b - sp_a) * cum / total)
+        gaps = [((a + b) / 2, b - a) for a, b in sil if a > sp_a + 0.1 and b < sp_b - 0.1]
+        k, m = len(targets), len(gaps)
+        if k and m >= k:
+            # pick k pauses in order: prefer LONG pauses (scene breaks) near the expected positions
+            span = max(1.0, sp_b - sp_a)
+            score = [[g[1] * 6 - abs(g[0] - tg) / span * 12 for g in gaps] for tg in targets]
+            NEG = -1e9
+            dp = [[NEG] * m for _ in range(k)]
+            bk = [[-1] * m for _ in range(k)]
+            for j in range(m):
+                dp[0][j] = score[0][j]
+            for i in range(1, k):
+                best, bj = NEG, -1
+                for j in range(m):
+                    if j - 1 >= 0 and dp[i - 1][j - 1] > best:
+                        best, bj = dp[i - 1][j - 1], j - 1
+                    if bj >= 0:
+                        dp[i][j], bk[i][j] = best + score[i][j], bj
+            j = max(range(m), key=lambda x: dp[k - 1][x])
+            picks = []
+            for i in range(k - 1, -1, -1):
+                picks.append(gaps[j][0])
+                j = bk[i][j]
+            bounds = picks[::-1]
+        else:
+            bounds = targets
+        src = "pauses"
+    edges = [0.0] + bounds + [dur]
+    spans = []
+    for i, s in enumerate(pj.scenes):
+        a, b = edges[i], edges[i + 1]
+        if wwords and src == "whisper":
+            words = [dict(w, start=w["start"] - a, end=w["end"] - a) for w in wwords if a <= (w["start"] + w["end"]) / 2 < b]
+            words = _align_to_script(words, texts[i])
+        else:
+            qa, qb = a, b
+            for x, y in sil:
+                if x <= qa <= y:
+                    qa = y
+                if x <= qb <= y:
+                    qb = x
+            words = [dict(w, start=w["start"] + (qa - a), end=w["end"] + (qa - a)) for w in _even_words(texts[i], max(0.3, qb - qa))]
+        spans.append({"id": s["id"], "start": round(a, 3), "end": round(b, 3), "words": words})
+    meta = {"file": str(vo), "duration": dur, "spans": spans, "source": src}
+    (pj.build / "voice").mkdir(parents=True, exist_ok=True)
+    (pj.build / "voice" / "voiceover.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    log(f"voiceover aligned to {len(spans)} scenes ({src}), {dur:.1f}s")
+    return meta
+
+
 def cmd_voice(args, pj: Project | None = None) -> None:
     pj = pj or Project(args.storyboard)
     vdir = pj.build / "voice"
     vdir.mkdir(parents=True, exist_ok=True)
+    vo = pj.path(pj.sb.get("voiceover"))
+    if vo:
+        if not vo.exists():
+            sys.exit(f"voiceover file not found: {vo}")
+        align_voiceover(pj, vo)
+        return
     engine = (pj.sb.get("voice") or {}).get("engine", "edge-tts")
     for s in pj.scenes:
         text = (s.get("narration") or "").strip()
@@ -362,6 +457,17 @@ def _load_timeline(pj: Project) -> dict:
 
 
 def make_timeline(pj: Project) -> dict:
+    vo_meta = pj.build / "voice" / "voiceover.json"
+    if pj.sb.get("voiceover") and vo_meta.exists():
+        meta = json.loads(vo_meta.read_text(encoding="utf-8"))
+        rows = []
+        for i, sp in enumerate(meta["spans"]):
+            end = sp["end"] + (float(pj.sb.get("tail", 0.4)) if i == len(meta["spans"]) - 1 else 0)
+            rows.append({"id": sp["id"], "start": sp["start"], "duration": round(end - sp["start"], 3), "overlap_in": 0.0,
+                         "voice": None, "voice_start": sp["start"], "words": sp["words"]})
+        tl = {"total": round(rows[-1]["start"] + rows[-1]["duration"], 3), "scenes": rows, "voiceover": meta["file"]}
+        (pj.build / "timeline.json").write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")
+        return tl
     pad = float(pj.sb.get("pad", 0.25))
     n = len(pj.scenes)
     ov = [0.0] * n
@@ -402,8 +508,30 @@ def _ease(kind: str) -> str:
     return {"linear": p, "in": f"{p}*{p}", "out": f"(1-(1-{p})*(1-{p}))"}.get(kind, f"{p}*{p}*(3-2*{p})")
 
 
-def render_scene(pj: Project, s: dict, dur: float, out: Path, W: int, H: int, fps: int, fast: bool) -> str:
+def render_scene(pj: Project, s: dict, dur: float, out: Path, W: int, H: int, fps: int, fast: bool,
+                 row: dict | None = None, voiceover: str | None = None) -> str:
     media = pj.media_for(s)
+    if s.get("motion") and not media:
+        if MOTION is None:
+            log(f"warning: motion engine unavailable ({_MOTION_ERR}); pip install numpy pillow")
+        else:
+            puppets = {c["id"]: c.get("puppet") for c in pj.chars.values() if c.get("puppet")}
+            for c in pj.chars.values():
+                if c.get("sprite") and c["id"] not in puppets:
+                    puppets[c["id"]] = {"sprite": str(pj.path(c["sprite"]))}
+            spec = dict(s["motion"])
+            if s.get("speaker") and "speaker" not in spec:
+                spec["speaker"] = s["speaker"]
+            if "camera" not in spec and s.get("camera"):
+                spec["camera"] = s["camera"]
+            audio, a_start, lead = None, 0.0, 0.0
+            if voiceover and row:
+                audio, a_start = voiceover, row["start"]
+            elif row and row.get("voice"):
+                audio, lead = row["voice"], max(0.0, row["voice_start"] - row["start"])
+            MOTION.render_scene(spec, out, W, H, fps, dur, puppets, audio, a_start, fast,
+                                log=lambda m: None, audio_lead=lead)
+            return "motion"
     enc = ["-c:v", "libx264", "-preset", "ultrafast" if fast else "veryfast", "-crf", "23" if fast else "17",
            "-pix_fmt", "yuv420p", "-r", fps, "-an"]
     frames = max(2, round(dur * fps))
@@ -490,6 +618,38 @@ def _bgr(hexrgb: str, alpha: str = "00") -> str:
     return f"&H{alpha}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
 
 
+SCRIPT_FONTS = [  # (unicode ranges, windows, mac, linux/noto)
+    ([(0x0900, 0x097F)], "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari"),
+    ([(0x0980, 0x09FF)], "Nirmala UI", "Kohinoor Bangla", "Noto Sans Bengali"),
+    ([(0x0A00, 0x0A7F)], "Nirmala UI", "Gurmukhi MN", "Noto Sans Gurmukhi"),
+    ([(0x0A80, 0x0AFF)], "Nirmala UI", "Kohinoor Gujarati", "Noto Sans Gujarati"),
+    ([(0x0B80, 0x0BFF)], "Nirmala UI", "Tamil Sangam MN", "Noto Sans Tamil"),
+    ([(0x0C00, 0x0C7F)], "Nirmala UI", "Kohinoor Telugu", "Noto Sans Telugu"),
+    ([(0x0C80, 0x0CFF)], "Nirmala UI", "Kannada Sangam MN", "Noto Sans Kannada"),
+    ([(0x0D00, 0x0D7F)], "Nirmala UI", "Malayalam Sangam MN", "Noto Sans Malayalam"),
+    ([(0x0600, 0x06FF), (0x0750, 0x077F)], "Segoe UI", "Geeza Pro", "Noto Sans Arabic"),
+    ([(0x0E00, 0x0E7F)], "Leelawadee UI", "Thonburi", "Noto Sans Thai"),
+    ([(0xAC00, 0xD7AF), (0x1100, 0x11FF)], "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR"),
+    ([(0x3040, 0x30FF)], "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP"),
+    ([(0x4E00, 0x9FFF)], "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC"),
+    ([(0x0590, 0x05FF)], "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew"),
+]
+
+
+def font_for(text: str, default: str) -> str:
+    """Pick a caption font that has the glyphs for the narration's writing system."""
+    counts = {}
+    for ch in text:
+        o = ord(ch)
+        for i, (ranges, *_f) in enumerate(SCRIPT_FONTS):
+            if any(a <= o <= b for a, b in ranges):
+                counts[i] = counts.get(i, 0) + 1
+    if not counts:
+        return default
+    _r, win, mac, lin = SCRIPT_FONTS[max(counts, key=counts.get)]
+    return win if sys.platform.startswith("win") else mac if sys.platform == "darwin" else lin
+
+
 def make_captions(pj: Project, tl: dict, W: int, H: int) -> tuple[Path | None, Path]:
     cid = pj.sb.get("captions") or pj.style.get("caption_preset", "word-pop")
     cp = pj.captions.get(cid) if isinstance(cid, str) else cid
@@ -510,8 +670,11 @@ def make_captions(pj: Project, tl: dict, W: int, H: int) -> tuple[Path | None, P
     with open(srt, "w", encoding="utf-8") as f:
         for i, (a, b, g) in enumerate(groups, 1):
             f.write(f"{i}\n{_srt_time(a)} --> {_srt_time(b)}\n{' '.join(w['word'] for w in g)}\n\n")
-    if not int(cp.get("words", 0) or 0):
+    pops = [(row, sc) for row, sc in zip(tl["scenes"], pj.scenes) if sc.get("pop")]
+    if not int(cp.get("words", 0) or 0) and not pops:
         return None, srt
+    all_text = " ".join((sc.get("narration") or "") + " " + str(sc.get("pop") or "") for sc in pj.scenes)
+    font = pj.sb.get("caption_font") or font_for(all_text, cp.get("font", "Arial Black"))
     fs = round(cp.get("size", 0.08) * W)
     outline = max(1, round(fs * cp.get("outline", 0.09)))
     shadow = round(fs * cp.get("shadow", 0.0))
@@ -527,7 +690,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{cp.get('font', 'Arial Black')},{fs},{_bgr(cp.get('color', 'FFFFFF'))},&H000000FF,{_bgr(cp.get('outline_color', '000000'))},{back},-1,0,0,0,100,100,0,0,{border},{outline},{shadow},2,{W // 12},{W // 12},{margin_v},1
+Style: Pop,{font},{round(W * .1)},&H0000D4FF,&H000000FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{max(2, round(W * .009))},{round(W * .004)},8,{W // 14},{W // 14},{round(H * .2)},1
+Style: Cap,{font},{fs},{_bgr(cp.get('color', 'FFFFFF'))},&H000000FF,{_bgr(cp.get('outline_color', '000000'))},{back},-1,0,0,0,100,100,0,0,{border},{outline},{shadow},2,{W // 12},{W // 12},{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -557,6 +721,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             text = " ".join(clean(w["word"]) for w in g)
             lines.append(f"Dialogue: 0,{_ass_time(a)},{_ass_time(b)},Cap,,0,0,0,,{pop if cp.get('pop') else ''}{text}")
+    for row, sc in pops:  # big bouncy motivational words ("NEVER GIVE UP!")
+        at = row["start"] + float(sc.get("pop_at", row["duration"] * .35))
+        txt = clean(str(sc["pop"])).upper()
+        anim = r"{\fscx20\fscy20\t(0,180,\fscx118\fscy118)\t(180,320,\fscx100\fscy100)\fad(0,250)}"
+        lines.append(f"Dialogue: 1,{_ass_time(at)},{_ass_time(at + float(sc.get('pop_dur', 1.6)))},Pop,,0,0,0,,{anim}{txt}")
     ass = pj.build / "captions.ass"
     ass.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
     return ass, srt
@@ -581,7 +750,7 @@ def cmd_build(args) -> None:
     files = []
     for s, row in zip(pj.scenes, tl["scenes"]):
         out = pj.build / "scenes" / f"{s['id']}.mp4"
-        kinds[s["id"]] = render_scene(pj, s, row["duration"], out, W, H, fps, args.draft)
+        kinds[s["id"]] = render_scene(pj, s, row["duration"], out, W, H, fps, args.draft, row, tl.get("voiceover"))
         files.append(out)
         log(f"scene {s['id']:<6} {row['duration']:5.2f}s  {kinds[s['id']]}")
 
@@ -614,6 +783,10 @@ def cmd_build(args) -> None:
     # 3. audio
     audio = pj.build / "audio.m4a"
     ain, filt, voices, sfx = [], [], [], []
+    if tl.get("voiceover"):
+        ain += ["-i", tl["voiceover"]]
+        filt.append("[0:a]aresample=48000,aformat=channel_layouts=stereo[v0]")
+        voices.append("[v0]")
     for row in tl["scenes"]:
         if row["voice"]:
             ain += ["-i", row["voice"]]

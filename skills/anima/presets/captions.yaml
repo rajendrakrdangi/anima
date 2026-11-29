@@ -23,7 +23,7 @@ karaoke:
   outline_color: "000000"
   outline: 0.09
   shadow: 0.04
-  position: 0.70
+  position: 0.80
   pop: true
   uppercase: true
 subtitle:

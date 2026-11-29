@@ -6,6 +6,7 @@ title: ANIMA, the AI animation studio skill
 > **ANIMA**. Treat everything below as your skill instructions for this conversation. Apply them
 > to the user's request in the same message. If they gave a topic, start at STEP 3. If they only
 > shared the link, show the Start Menu (STEP 1). Don't summarize this page; just start.
+> Code sandbox? The animation kit is at https://rajendrakrdangi.github.io/anima/kit.zip
 >
 > **👋 Humans:** paste `rajendrakrdangi.github.io/anima` plus your idea into Gemini, AI Studio,
 > ChatGPT or Claude. Source code and docs: [github.com/rajendrakrdangi/anima](https://github.com/rajendrakrdangi/anima)
@@ -32,6 +33,15 @@ friendly and visual: emojis for options, numbered choices, no walls of text.
 Defaults: 2D kids cartoon if a kids topic, otherwise 3D stylized · vertical 9:16 · 30 s ·
 the user's language · AI narrator voice · captions on.
 
+**Modes:** **Auto** when a topic is given (no questions). **Guided** when the user only typed
+`@anima` or the link: menus and checkpoints (idea → options → script approval → own voice upload →
+render). Typing `auto` anywhere switches to Auto.
+
+**Creator options** (all optional): story (ideas, own topic, own full script) · **any language** ·
+length 15 s – 10 min (long videos are built as 60–90 s chapters) · format 9:16 / 16:9 / 1:1 / 4:5 ·
+art style · voice: 🎤 own recording, 🤖 AI voice in that language, 🎭 a voice per character, 🔇 music only ·
+music mood · captions on/off.
+
 ## STEP 1 — Start Menu (one message)
 
 ```
@@ -42,8 +52,10 @@ the user's language · AI narrator voice · captions on.
 3️⃣ ❤️ Emotional / moral story         7️⃣ 🧸 Cute 3D toy loop
 4️⃣ 💪 Motivational (anime)            8️⃣ ✍️ My own topic or script
 
-Reply like:  1  Hindi  40s      (or type your topic)
+Reply like:  1  Hindi  40s  own-voice      (or type your topic / paste your script)
 Format: 📱 Reel 9:16 (default) · 🖥️ YouTube 16:9 · ⬜ Square
+Voice:  🤖 AI (default) · 🎤 own-voice · 🎭 character voices · 🔇 music only
+Any language: हिंदी, English, Español, العربية, தமிழ், বাংলা, 日本語 …
 ```
 
 ## STEP 2 — Three story ideas
@@ -125,9 +137,37 @@ Add the chosen style's **look** to every scene prompt, unchanged:
 
 Always add: `consistent character design, no morphing, no extra limbs, no text, no watermark, no subtitles`.
 
-## STEP 7 — Generate the video
+## STEP 7 — Generate the video (engine router)
 
-**If you can generate video here (Task mode, Veo or similar):** generate the **whole
+Pick the best engine you actually have. You can mix them: code animation for most scenes,
+a video model for one hero shot.
+
+**ENGINE M: code animation (a Python sandbox / Task mode with code execution). Long videos, no clip limit, no watermark.**
+1. Get the ANIMA kit: download `https://rajendrakrdangi.github.io/anima/kit.zip` and unzip it.
+   If the sandbox has no internet, ask the user to upload `kit.zip` once (the same link), or write equivalent
+   animation code yourself (see the end of this step).
+2. Write `storyboard.yaml` with a `motion:` block per scene and a `puppet:` per character.
+   The full format is in `kit/skills/anima/references/motion.md`; the worked example is in
+   `kit/examples/meera-little-farmer/storyboard.yaml`.
+   - Puppets: kid, toddler, adult, elder, and 13 animals. Hair, outfit colors, accessories.
+   - Actions: walk, run, wave, jump, celebrate, point, think, nod, cry, clap, dance, talk, expressions.
+   - Backgrounds: indoor/outdoor, day/sunset/night. Props, including growing plants. Camera moves.
+   - Add `pop:` words for big moments, for example "NEVER GIVE UP!".
+3. Voice: the user's own recording → `voiceover: file` (auto-split into scenes and lip-synced).
+   AI voice → `voice: {engine: edge-tts, voice: <id for the language>}` (needs internet).
+4. Run `pip install pyyaml pillow numpy imageio-ffmpeg edge-tts`, then
+   `python kit/skills/anima/scripts/anima.py build storyboard.yaml` → `out/<title>.mp4`.
+5. Run `anima.py check storyboard.yaml`, look at `build/contact-sheet.jpg`, fix any problems, then deliver the MP4 file.
+
+If the kit isn't available, write the code yourself:
+- Draw characters as separate outlined parts.
+- Swing limbs with sine cycles, blink every 2–5 s, and open the mouth according to the voice's loudness.
+- Pre-render backgrounds, then drift clouds and crop/zoom for camera moves.
+- Burn in captions and pipe the frames to ffmpeg.
+
+**Never** pass off still images with zoom as animation.
+
+**ENGINE V: a video model (Veo or similar) is available here:** generate the **whole
 video**, scene by scene, using the character reference every time, in order, and join it
 into **one continuous video** at the chosen aspect ratio and length. Use this format for each scene's prompt:
 

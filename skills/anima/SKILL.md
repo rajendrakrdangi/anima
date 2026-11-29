@@ -10,7 +10,25 @@ The user gives you an idea (often one sentence, sometimes a character image). Yo
 deliver a rendered `.mp4` — or, on chat-only platforms, a complete production pack.
 
 Never push the creative work back to the user. Fill every gap with strong defaults
-from the presets. Ask **at most one** question, and only if there is no topic at all.
+from the presets.
+
+### Two modes
+- **Auto (default when the request has a topic):** ask nothing, decide everything, and deliver the video.
+- **Guided (the user only said "make a video", or asked to choose):** short numbered menus with
+  checkpoints, each answerable in one reply: ① type and 3 story ideas → ② language, length, format and voice →
+  ③ script approval → ④ if they record their own voice, wait for the audio → build. Any unanswered choice
+  takes the default. "auto" at any point switches to Auto.
+
+### Creator menu (everything is optional and has a default)
+| Choice | Options | Default |
+|---|---|---|
+| Story | 3 ideas · "more" · own topic · own full script | 3 ideas if there's no topic |
+| Language | **any language**: narration, captions (script-aware fonts) and voice all match | the user's language |
+| Length | 15 s – 10 min (long videos: chapters of 60–90 s, each with a hook) | 30–60 s |
+| Format | 9:16 reel · 16:9 YouTube · 1:1 · 4:5 · 21:9 · 4K | 9:16 |
+| Style | 11 presets (2D/3D) or "match my image" | by topic |
+| Voice | 🎤 the user's own recording (`voiceover:`) · 🤖 AI voice in any language (`voice:`) · 🎭 a voice per character · 🔇 music only | AI voice |
+| Music | a royalty-free file, or a mood | mood from the style |
 
 ```
 idea ─► brief ─► character bible ─► script ─► storyboard.yaml ─► media ─► voice ─► build ─► QA ─► video.mp4
@@ -81,9 +99,17 @@ establishing wide → character medium → reaction close-up → POV/insert → 
 Put an **insert/POV** shot every ~4 scenes, and a **big visual moment** (crash, reveal,
 transformation) at ~60–70% of runtime.
 
-## 5. Media — pick the best tier the current environment allows
+## 5. Media — engine router: pick the best engine the environment allows
 
-Check which tools you actually have (MCP servers, API keys in env, local apps). Then:
+Check which tools you actually have (MCP servers, API keys in env, local apps, a code sandbox).
+You can mix engines in one video: per scene, a media file wins; otherwise a `motion:` block is drawn by code.
+
+**Tier M — Code animation (`motion:` blocks; works everywhere Python runs).** No video model,
+the user wants **long videos without clip limits or watermarks**, or it's a 2D kids or flat style: write a
+`motion:` block per scene (puppet characters, backgrounds, props, actions, camera) and give each
+character a `puppet:`. The builder draws real animation: walking, gestures, expressions,
+blinking, **lip-sync to the voice**, growing props and camera moves. Schema and tips:
+`references/motion.md`. To animate the user's own character image, set `sprite:` on the character.
 
 **Tier A — Image-to-video (best quality).** For each scene:
 1. Generate a **keyframe image** using the scene's image prompt + the character
@@ -120,6 +146,10 @@ can preview timing first.
 
 ## 6. Voice, music, SFX
 
+- **The user's own recording of the whole script** (best for monetization): set `voiceover: path`
+  at the top level. The builder splits it into scenes automatically (using Whisper word timings when
+  available, otherwise sentence pauses plus script length) and times the captions and lip-sync to it.
+  Any language works.
 - `anima.py voice <storyboard>` — free neural TTS (edge-tts, 400+ voices, 100+ languages)
   with exact **word timestamps** for captions. Uses per-scene `speaker` → character voice.
 - Using ElevenLabs/other TTS instead? Save `media/voice/<scene-id>.mp3` and set
@@ -159,6 +189,9 @@ title + caption + 5 hashtags for posting, and the one thing that would most impr
 it (e.g. "add a music track", "use Tier A for scene 4").
 
 ## Rules
+
+- **Never claim a video exists unless the file was rendered.** If you couldn't render, say so and hand over the production pack.
+- Never present still images with zoom as "animation"; use Tier A or Tier M for real motion.
 
 - Original stories and characters only. Don't recreate copyrighted characters, logos,
   or a specific existing show/game. "In the style of" a *genre* is fine; a named studio is not.

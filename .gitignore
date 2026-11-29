@@ -13,3 +13,4 @@ Thumbs.db
 *.mp4
 *.mov
 character*.jpg
+dist/

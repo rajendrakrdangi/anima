@@ -14,7 +14,7 @@
 [![ChatGPT](https://img.shields.io/badge/ChatGPT-Custom%20GPT-10a37f.svg)](#-chatgpt--gemini--chat-only-apps)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff8fb1.svg)](CONTRIBUTING.md)
 
-[One link](#-one-link-no-download-any-ai) · [Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
+[One link](#-one-link-no-download-any-ai) · [Downloads](#-downloads--setup-for-apps-that-need-an-uploaded-skill) · [Code animation](#%EF%B8%8F-real-2d-animation-drawn-by-code-no-video-model-no-clip-limit-no-watermark) · [Use in browser](#-use-it-in-10-seconds-no-install) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -49,6 +49,57 @@ best time to post) → `episode 2` keeps the same characters for a series.
 **More than a basic "make a video" skill:** 10 art styles, 8 categories, character lock with
 a reference sheet, cinematic shot grammar, an own-voice timing mode, captions, a QA pass, series
 continuity, one-tap language versions, and a 16:9/9:16 switch.
+
+---
+
+## 📥 Downloads & setup (for apps that need an uploaded skill)
+
+| File | What it is | Download |
+|---|---|---|
+| **SKILL.md** | The ANIMA skill in one file, for **Gemini** (Customize → Skills) or any app with skill upload | [⬇️ SKILL.md](https://github.com/rajendrakrdangi/anima/releases/latest/download/SKILL.md) |
+| **anima-claude-skill.zip** | The full skill folder with the animation engine, for **Claude.ai / Claude Desktop** (Settings → Capabilities → Skills → Upload) | [⬇️ anima-claude-skill.zip](https://github.com/rajendrakrdangi/anima/releases/latest/download/anima-claude-skill.zip) |
+| **anima-kit.zip** | The complete kit: animation engine, presets and examples. Upload it into **any AI code sandbox** (Gemini Task mode, the ChatGPT code interpreter, Colab) to render real animation there | [⬇️ anima-kit.zip](https://github.com/rajendrakrdangi/anima/releases/latest/download/anima-kit.zip) |
+
+<details open>
+<summary><b>🔧 Setup per platform</b></summary>
+
+| Platform | Setup (once) | Then type |
+|---|---|---|
+| **Gemini app** (Hydrogen / Neon / Argon / Carbon) | Customize → Skills → Create ▸ **Upload** `SKILL.md` → Create | New chat → **Task** → `@anima` |
+| **Gemini code sandbox** (for long, watermark-free videos) | Same as above. If the sandbox is offline, also attach `anima-kit.zip` to the chat | `@anima 40s Hindi kids story, own-voice` |
+| **Google AI Studio** | Tools → **URL context** on | `rajendrakrdangi.github.io/anima` + your idea |
+| **ChatGPT** | Custom GPT with [`gpt/instructions.md`](gpt/instructions.md), *or* attach `anima-kit.zip` to the chat (code interpreter) | your idea |
+| **Claude.ai / Desktop** | Upload `anima-claude-skill.zip` as a skill | your idea |
+| **Claude Code / Antigravity / Codex / Cursor** | `npx skills add rajendrakrdangi/anima` or `git clone` | your idea |
+| **Your own PC** | `pip install -r requirements.txt` + ffmpeg | `python skills/anima/scripts/anima.py build <storyboard>` |
+
+</details>
+
+---
+
+## 🎞️ Real 2D animation, drawn by code: no video model, no clip limit, no watermark
+
+<p align="center">
+  <img src="assets/demo-family.gif" width="240" alt="Meera tells her family she wants to be a farmer"/>
+  &nbsp;
+  <img src="assets/demo-tomato.gif" width="240" alt="The tomato plant grows and Meera celebrates"/>
+</p>
+<p align="center"><img src="assets/demo-strip.jpg" width="100%" alt="All six scenes of the Hindi example"/></p>
+<p align="center"><sub>Made 100% by ANIMA's motion engine from <a href="examples/meera-little-farmer/storyboard.yaml">one storyboard</a>: Hindi voice, karaoke captions and lip-sync. No image or video AI used.</sub></p>
+
+When there's no video model, or you want **long videos** with no 8-second clip limit, ANIMA **draws the
+animation itself**. It runs in any Python sandbox, including Gemini Task mode, ChatGPT and Colab:
+
+- 🧒 **Puppet characters:** kids, adults, elders and 13 animals, with hair, outfits and accessories, or **your own character image**
+- 🚶 **Real motion:** walk, run, wave, jump, dance, clap, point, think, cry, plus 10 expressions, blinking and breathing
+- 👄 **Lip-sync** to the voice track (AI voice or **your own recording**)
+- 🏡 **Worlds:** indoor/outdoor, day, sunset and night, parallax layers, drifting clouds, and props that grow and animate
+- 🎥 **Camera:** push-in, pull-out, pan, crash-zoom, shake, follow
+- 🌍 **Any language:** captions pick a font for the writing system (Devanagari, Arabic, CJK, Tamil, Bengali, Thai…)
+- 💥 **Pop words** for big moments ("NEVER GIVE UP!", "मेहनत रंग लाई!")
+- 🎤 **Your own voiceover:** one recording is split into scenes automatically and timed to captions and mouths
+
+Full schema: [`references/motion.md`](skills/anima/references/motion.md) · Try it: `python skills/anima/scripts/motion.py demo out.mp4`
 
 ---
 
@@ -216,6 +267,7 @@ Each example is a real `storyboard.yaml` you can build right away (placeholders 
 | [`elevator-mirrors`](examples/elevator-mirrors/storyboard.yaml) | 3D stylized explainer | 12-shot viral explainer, two characters, word-pop captions, transitions |
 | [`momo-and-the-mango`](examples/momo-and-the-mango/storyboard.yaml) | 2D kids cartoon | Built from a character image, character voices, karaoke captions |
 | [`spiky-spins`](examples/spiky-spins/storyboard.yaml) | 3D glossy toy | 15 s seamless loop, music and SFX only, no narration |
+| [`meera-little-farmer`](examples/meera-little-farmer/storyboard.yaml) | 2D kids, **code-animated** | Hindi, 4 characters, lip-sync, a growing plant, pop words. Renders with no AI models at all |
 
 ```bash
 python skills/anima/scripts/anima.py build examples/elevator-mirrors/storyboard.yaml --draft
@@ -291,7 +343,9 @@ anima/
 │   │   └── audio.yaml         ← voices (20+ languages), tones, music moods, mix
 │   ├── references/            ← story, prompting, consistency, providers playbooks
 │   ├── templates/             ← storyboard + character sheet
-│   └── scripts/anima.py       ← build pipeline (ffmpeg)
+│   └── scripts/
+│       ├── anima.py           ← build pipeline (voice, alignment, captions, mix)
+│       └── motion.py          ← code-drawn 2D animation engine
 ├── examples/                  ← ready-to-build storyboards
 ├── gemini/SKILL.md            ← one-file skill for the Gemini app (@anima)
 ├── docs/                      ← short-link site rajendrakrdangi.github.io/anima (python tools/sync_pages.py)
@@ -305,7 +359,8 @@ anima/
 ## 🗺 Roadmap
 
 - [ ] Provider adapters: one command to generate all shots via fal / Replicate / ComfyUI
-- [ ] Automatic lip-sync pass for talking characters
+- [x] Code-drawn 2D animation with lip-sync (motion engine)
+- [ ] Lip-sync pass for video-model clips
 - [ ] Character LoRA training helper for perfect consistency
 - [ ] More styles: comic book, ukiyo-e, chibi, noir, isometric
 - [ ] Multi-language subtitle export (burned in, plus sidecar files)

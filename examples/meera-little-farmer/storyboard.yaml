@@ -1,0 +1,152 @@
+# Example 4 — fully CODE-ANIMATED 2D kids story in Hindi (no image/video model needed)
+# Request: "30s Hindi cartoon reel: a girl tells her family she wants to be a farmer"
+# Every scene has a `motion:` block, so anima.py draws real animation itself:
+# walking, waving, expressions, blinking, lip-sync, growing plant, camera moves.
+# Want your own voice? Record the whole script, then set:  voiceover: assets/my-voice.mp3
+title: Meera the Little Farmer
+format: reel-9x16
+style: 2d-kids-cartoon
+target_seconds: 30
+tone: wholesome
+language: hi
+
+voice:
+  engine: edge-tts
+  voice: hi-IN-SwaraNeural
+  rate: "+4%"
+
+# voiceover: assets/my-voice.mp3     # one recording of the whole script (any language)
+
+music:
+  file: ""        # e.g. assets/happy-ukulele.mp3
+  volume: 0.15
+
+captions: karaoke
+
+characters:
+  - id: meera
+    name: Meera
+    descriptor: a cheerful 7-year-old girl with a black ponytail and pink bow, pink dress, yellow leggings
+    puppet: {kind: kid, skin: "#e8b48a", hair: ponytail, hair_color: "#2b1b12", top: "#ff6f91", bottom: "#ffd54f", dress: true, accessory: [bow]}
+  - id: papa
+    name: Papa
+    descriptor: a friendly father with a mustache, blue kurta and straw hat
+    puppet: {kind: adult, skin: "#c98d5f", hair: short, top: "#4fc3f7", bottom: "#3e4a7a", accessory: [mustache]}
+  - id: mummy
+    name: Mummy
+    descriptor: a warm mother with a black bun, green kurti
+    puppet: {kind: adult, skin: "#d9a37a", hair: bun, top: "#66bb6a", bottom: "#ad1457", dress: true, height: 0.76}
+  - id: dadi
+    name: Dadi
+    descriptor: a kind grandmother with grey bun and round glasses, purple saree
+    puppet: {kind: elder, skin: "#d9a37a", hair: bun, hair_color: "#d0d0d0", top: "#9575cd", bottom: "#7e57c2", dress: true, accessory: [glasses]}
+
+scenes:
+  - id: s01
+    narration: "पापा, मम्मी, दादी... मैं बड़ी होकर किसान बनूँगी!"
+    speaker: meera
+    motion:
+      background: {preset: indoor, wall: "#ffe3b3", floor: "#c8a27c"}
+      props:
+        - {type: window, x: 0.5, y: 0.42, scale: 1.1}
+        - {type: picture, x: 0.15, y: 0.4}
+        - {type: table, x: 0.5, width: 1.2, depth: 0.02, layer: front}
+      cast:
+        - {id: papa, x: 0.16, facing: right, expression: neutral}
+        - {id: mummy, x: 0.84, facing: left, expression: neutral}
+        - {id: meera, x: 0.5, expression: excited}
+      actions:
+        - {who: meera, do: jump, at: 0.2, dur: 0.7}
+        - {who: meera, do: celebrate, at: 1.0, dur: 1.4}
+        - {who: papa, do: expression, value: surprised, at: 1.2}
+        - {who: mummy, do: expression, value: surprised, at: 1.3}
+      camera: push-in
+  - id: s02
+    narration: "सब हँस पड़े। पापा बोले, खेती आसान नहीं है, बेटा!"
+    speaker: papa
+    motion:
+      background: {preset: indoor, wall: "#ffe3b3", floor: "#c8a27c"}
+      props:
+        - {type: window, x: 0.5, y: 0.42, scale: 1.1}
+        - {type: lamp, x: 0.9, scale: 1.2}
+      cast:
+        - {id: papa, x: 0.3, facing: right, expression: laugh}
+        - {id: dadi, x: 0.72, facing: left, expression: laugh}
+        - {id: meera, x: 0.52, facing: left, expression: sad}
+      actions:
+        - {who: dadi, do: shake, at: 0.5, dur: 1.2}
+        - {who: papa, do: expression, value: happy, at: 1.4}
+        - {who: papa, do: point, at: 1.6, dur: 1.4}
+        - {who: meera, do: expression, value: worried, at: 1.2}
+      camera: static
+    transition: fade
+  - id: s03
+    narration: "अगले दिन मीरा ने बालकनी में एक छोटा सा बीज बोया।"
+    motion:
+      background: {preset: outdoor, time: morning, ground_type: grass, village: true}
+      props:
+        - {type: fence, x: 0.5, width: 2.4, scale: 0.8}
+        - {type: pot_plant, x: 0.62, grow: 0}
+        - {type: flower, x: 0.12, grow: 1}
+        - {type: tree, x: 0.92, scale: 1.2}
+      cast:
+        - {id: meera, x: -0.15, expression: happy}
+      actions:
+        - {who: meera, do: walk, from: -0.15, to: 0.42, at: 0, dur: 1.8}
+        - {who: meera, do: think, at: 1.9, dur: 0.8}
+        - {do: grow, prop: 1, from: 0, to: 0.15, at: 2.5, dur: 1.0}
+        - {who: meera, do: nod, at: 2.8, dur: 0.8}
+      camera: pan-right
+  - id: s04
+    narration: "हर सुबह वह पानी देती, धूप दिखाती, और इंतज़ार करती।"
+    motion:
+      background: {preset: outdoor, time: day, ground_type: grass, village: true}
+      props:
+        - {type: fence, x: 0.5, width: 2.4, scale: 0.8}
+        - {type: pot_plant, x: 0.6, grow: 0.15}
+        - {type: bush, x: 0.15}
+      cast:
+        - {id: meera, x: 0.38, expression: happy}
+      actions:
+        - {do: grow, prop: 1, from: 0.15, to: 0.7, at: 0.3, dur: 3.2}
+        - {who: meera, do: point, at: 0.4, dur: 1.4}
+        - {who: meera, do: hop, at: 2.0, dur: 0.6}
+        - {who: meera, do: look, value: right, at: 2.6}
+      camera: push-in
+    transition: dip-white
+  - id: s05
+    narration: "और एक दिन... पौधे पर लाल टमाटर आ गया!"
+    pop: "मेहनत रंग लाई!"
+    motion:
+      background: {preset: outdoor, time: day, ground_type: grass, village: true}
+      props:
+        - {type: fence, x: 0.5, width: 2.4, scale: 0.8}
+        - {type: pot_plant, x: 0.6, grow: 0.7, scale: 1.25}
+        - {type: star_burst, x: 0.6, y: 0.6, scale: 2}
+      cast:
+        - {id: meera, x: 0.33, expression: surprised}
+      actions:
+        - {do: grow, prop: 1, from: 0.7, to: 1.0, at: 0.4, dur: 1.4}
+        - {who: meera, do: expression, value: excited, at: 1.6}
+        - {who: meera, do: celebrate, at: 1.8, dur: 1.6}
+      camera: crash-zoom
+  - id: s06
+    narration: "पूरा परिवार गर्व से मुस्कुराया। छोटी शुरुआत ही बड़े सपनों की पहली सीढ़ी है।"
+    pop: "सपने बड़े रखो!"
+    motion:
+      background: {preset: outdoor, time: sunset, ground_type: grass, village: true}
+      props:
+        - {type: pot_plant, x: 0.5, grow: 1, scale: 1.1}
+        - {type: tree, x: 0.08, fruit: true}
+        - {type: house, x: 0.9}
+      cast:
+        - {id: papa, x: 0.2, facing: right, expression: happy}
+        - {id: dadi, x: 0.8, facing: left, expression: happy}
+        - {id: meera, x: 0.45, expression: excited}
+      actions:
+        - {who: papa, do: clap, at: 0.3, dur: 2}
+        - {who: dadi, do: clap, at: 0.4, dur: 2}
+        - {who: meera, do: dance, at: 0.5, dur: 2.5}
+        - {who: papa, do: wave, at: 3.0, dur: 1.5}
+      camera: pull-out
+    transition: fade
