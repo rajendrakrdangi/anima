@@ -1,0 +1,68 @@
+# Voices are Microsoft Edge neural voices (free via `edge-tts`). List all: `edge-tts --list-voices`
+voices:
+  narrator-male-warm: en-US-AndrewMultilingualNeural
+  narrator-male-deep: en-US-ChristopherNeural
+  narrator-male-energetic: en-US-BrianMultilingualNeural
+  narrator-female-warm: en-US-EmmaMultilingualNeural
+  narrator-female-bright: en-US-AvaMultilingualNeural
+  narrator-british-male: en-GB-RyanNeural
+  narrator-british-female: en-GB-SoniaNeural
+  kid-girl: en-US-AnaNeural
+  storyteller-soft: en-US-JennyNeural
+  hindi-male: hi-IN-MadhurNeural
+  hindi-female: hi-IN-SwaraNeural
+  spanish-male: es-MX-JorgeNeural
+  spanish-female: es-ES-ElviraNeural
+  portuguese-female: pt-BR-FranciscaNeural
+  french-male: fr-FR-HenriNeural
+  german-female: de-DE-KatjaNeural
+  arabic-male: ar-SA-HamedNeural
+  japanese-female: ja-JP-NanamiNeural
+  indonesian-female: id-ID-GadisNeural
+  tamil-female: ta-IN-PallaviNeural
+  telugu-male: te-IN-MohanNeural
+  bengali-female: bn-IN-TanishaaNeural
+  urdu-male: ur-PK-AsadNeural
+
+# Tone -> TTS rate/pitch tweaks
+tones:
+  curious:   {rate: "+6%",  pitch: "+0Hz"}
+  funny:     {rate: "+10%", pitch: "+4Hz"}
+  dramatic:  {rate: "-4%",  pitch: "-4Hz"}
+  wholesome: {rate: "+0%",  pitch: "+2Hz"}
+  spooky:    {rate: "-10%", pitch: "-8Hz"}
+  hype:      {rate: "+14%", pitch: "+2Hz"}
+  bedtime:   {rate: "-12%", pitch: "-2Hz"}
+
+# Music moods -> what to search for in a royalty-free library
+music_moods:
+  curious-documentary: "light plucky curious documentary, pizzicato + soft synth, 100-110 bpm"
+  playful-bouncy: "cheerful ukulele / marimba kids, 115-125 bpm"
+  heartfelt-orchestral: "warm piano and strings, emotional build, 70-85 bpm"
+  epic-cinematic: "epic hybrid orchestral, drums, rising, 90-120 bpm"
+  upbeat-corporate: "clean upbeat electronic pop, 110-120 bpm"
+  quirky-pizzicato: "quirky comedic pizzicato and bassoon, 100 bpm"
+  folk-storytelling: "acoustic guitar, flute, folk tale, 80-95 bpm"
+  chill-lofi: "lofi hip hop, mellow keys, 75-90 bpm"
+  chiptune: "8-bit chiptune adventure, 130 bpm"
+  lullaby: "soft music box and celesta lullaby, 60-70 bpm"
+  suspense: "low drones, ticking, pulsing synth, 90 bpm"
+
+music_sources:
+  - YouTube Audio Library (free, check attribution column)
+  - Pixabay Music (free license)
+  - Free Music Archive (check each track's CC license)
+  - Incompetech (CC-BY, credit Kevin MacLeod)
+  - AI music you own the rights to (Suno/Udio paid plans, Stable Audio)
+
+sfx_sources:
+  - Pixabay Sound Effects
+  - freesound.org (check CC license per sound)
+  - Sonniss GDC bundles (royalty-free)
+
+# Mix defaults used by the builder
+mix:
+  music_volume: 0.18   # before ducking
+  duck: true           # sidechain-compress music under the voice
+  loudness_lufs: -14   # social media standard
+  fade_out: 1.5

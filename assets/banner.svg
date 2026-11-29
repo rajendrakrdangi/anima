@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="ANIMA - one line in, animated video out">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1026"/>
+      <stop offset="0.55" stop-color="#241a4d"/>
+      <stop offset="1" stop-color="#3a1747"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7ee8fa"/>
+      <stop offset="0.5" stop-color="#c8a2ff"/>
+      <stop offset="1" stop-color="#ff8fb1"/>
+    </linearGradient>
+    <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#4caf50"/></linearGradient>
+    <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7aa8"/></linearGradient>
+    <linearGradient id="f3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4c5c"/><stop offset="1" stop-color="#062a33"/></linearGradient>
+  </defs>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.5">
+    <circle cx="80" cy="60" r="1.6"/><circle cx="240" cy="340" r="1.2"/><circle cx="620" cy="40" r="1.4"/>
+    <circle cx="1180" cy="80" r="1.8"/><circle cx="1010" cy="380" r="1.2"/><circle cx="420" cy="380" r="1.4"/>
+  </g>
+
+  <!-- film strip of vertical reels -->
+  <g transform="translate(835,55) rotate(4)">
+    <rect x="-14" y="-14" width="440" height="336" rx="18" fill="#0a0a14" opacity="0.9"/>
+    <g fill="#2b2b40">
+      <rect x="0" y="-8" width="14" height="7" rx="2"/><rect x="40" y="-8" width="14" height="7" rx="2"/><rect x="80" y="-8" width="14" height="7" rx="2"/>
+      <rect x="120" y="-8" width="14" height="7" rx="2"/><rect x="160" y="-8" width="14" height="7" rx="2"/><rect x="200" y="-8" width="14" height="7" rx="2"/>
+      <rect x="240" y="-8" width="14" height="7" rx="2"/><rect x="280" y="-8" width="14" height="7" rx="2"/><rect x="320" y="-8" width="14" height="7" rx="2"/>
+      <rect x="360" y="-8" width="14" height="7" rx="2"/><rect x="400" y="-8" width="14" height="7" rx="2"/>
+    </g>
+    <!-- frame 1: 3D road + tree -->
+    <rect x="0" y="0" width="130" height="308" rx="10" fill="url(#f1)"/>
+    <polygon points="50,308 80,308 68,150 62,150" fill="#555"/>
+    <circle cx="40" cy="150" r="30" fill="#2e7d32"/><rect x="37" y="160" width="6" height="40" fill="#6d4c41"/>
+    <circle cx="95" cy="235" r="13" fill="#fff"/><rect x="93" y="248" width="3" height="26" fill="#111"/>
+    <text x="65" y="290" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke" text-anchor="middle">crash</text>
+    <!-- frame 2: 2D cartoon -->
+    <rect x="145" y="0" width="130" height="308" rx="10" fill="url(#f2)"/>
+    <circle cx="210" cy="140" r="34" fill="#4b4fc4" stroke="#111" stroke-width="3"/>
+    <ellipse cx="210" cy="150" rx="22" ry="18" fill="#f1d3a8"/>
+    <circle cx="201" cy="140" r="4" fill="#111"/><circle cx="219" cy="140" r="4" fill="#111"/>
+    <path d="M200 156 q10 9 20 0" stroke="#111" stroke-width="3" fill="none"/>
+    <text x="210" y="290" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#ffd400" stroke="#000" stroke-width="3" paint-order="stroke" text-anchor="middle">SHARE</text>
+    <!-- frame 3: 3D toy -->
+    <rect x="290" y="0" width="130" height="308" rx="10" fill="url(#f3)"/>
+    <ellipse cx="355" cy="225" rx="50" ry="14" fill="#ff4fa3"/>
+    <path d="M335 215 q20 -80 40 0 z" fill="#b6e62e"/>
+    <circle cx="355" cy="140" r="26" fill="#c8f03a"/>
+    <path d="M335 122 l6 -22 l8 18 l6 -24 l6 24 l8 -18 l6 22" fill="#c8f03a"/>
+    <circle cx="346" cy="142" r="9" fill="#fff"/><circle cx="366" cy="142" r="9" fill="#fff"/>
+    <circle cx="348" cy="143" r="4" fill="#111"/><circle cx="364" cy="143" r="4" fill="#111"/>
+    <text x="355" y="290" font-family="Arial Black,Arial" font-weight="900" font-size="15" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke" text-anchor="middle">spin!</text>
+  </g>
+
+  <text x="70" y="175" font-family="Arial Black,Segoe UI,Arial" font-weight="900" font-size="132" fill="url(#title)" letter-spacing="6">ANIMA</text>
+  <text x="74" y="230" font-family="Segoe UI,Helvetica,Arial" font-size="32" fill="#e7e3ff">One line in. Animated video out.</text>
+  <text x="74" y="276" font-family="Segoe UI,Helvetica,Arial" font-size="18" fill="#a9a3cf">2D &amp; 3D · reels, shorts &amp; landscape · characters, camera, voice, music, captions</text>
+  <g font-family="Segoe UI,Helvetica,Arial" font-size="16" fill="#0b1026" font-weight="700">
+    <rect x="74" y="310" width="120" height="34" rx="17" fill="#7ee8fa"/><text x="134" y="332" text-anchor="middle">Claude Code</text>
+    <rect x="204" y="310" width="120" height="34" rx="17" fill="#c8a2ff"/><text x="264" y="332" text-anchor="middle">Antigravity</text>
+    <rect x="334" y="310" width="90" height="34" rx="17" fill="#ff8fb1"/><text x="379" y="332" text-anchor="middle">Codex</text>
+    <rect x="434" y="310" width="100" height="34" rx="17" fill="#ffd27a"/><text x="484" y="332" text-anchor="middle">ChatGPT</text>
+    <rect x="544" y="310" width="90" height="34" rx="17" fill="#9be59b"/><text x="589" y="332" text-anchor="middle">+ more</text>
+  </g>
+</svg>

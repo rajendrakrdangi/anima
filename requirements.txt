@@ -1,0 +1,4 @@
+pyyaml>=6.0
+edge-tts>=6.1
+# optional: word timings for your own voice files
+# faster-whisper>=1.0

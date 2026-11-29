@@ -1,0 +1,68 @@
+# Example 3 — 3D glossy toy, satisfying loop reel (no narration, music + SFX only)
+# Request: "a 15 second cute 3d loop of my spiky toy on a merry-go-round"
+title: Spiky Spins
+format: reel-9x16
+style: 3d-toy-render
+target_seconds: 15
+tone: funny
+captions: none
+
+voice:
+  engine: none
+
+music:
+  file: ""          # e.g. assets/bouncy.mp3
+  volume: 0.5
+  duck: false
+
+characters:
+  - id: spiky
+    name: Spiky
+    descriptor: >-
+      a glossy lime-green vinyl toy creature with a crown of five pointed spikes on top of a round head,
+      huge white googly eyes with black pupils, a small smirking mouth, a smooth bell-shaped body
+      and two tiny stubby hands, soft plastic material
+    reference: assets/spiky.png
+
+scenes:
+  - id: s01
+    duration: 3
+    shot: wide
+    camera: orbit-left
+    setting: a small merry-go-round with a pink rubber base, a wooden top and chrome railings, dark teal studio, reflective floor
+    characters: [spiky]
+    action: The toy stands on the merry-go-round holding the railing, it starts to turn slowly
+    mood: cute, calm
+  - id: s02
+    duration: 3
+    shot: close-up
+    camera: push-in
+    setting: same merry-go-round
+    characters: [spiky]
+    action: The ride speeds up, the toy's googly eyes wobble wildly and his spikes bounce
+    mood: funny
+  - id: s03
+    duration: 3
+    shot: top-down
+    camera: top-down
+    setting: same merry-go-round seen from directly above
+    characters: [spiky]
+    action: The merry-go-round spins very fast forming a pink and green swirl
+    mood: hypnotic, satisfying
+    transition: zoom
+  - id: s04
+    duration: 3
+    shot: medium
+    camera: shake
+    setting: same merry-go-round
+    characters: [spiky]
+    action: The ride stops suddenly, the toy squashes flat then stretches back up with a boing
+    mood: comedic impact
+  - id: s05
+    duration: 3
+    shot: wide
+    camera: orbit-left
+    setting: same merry-go-round, dark teal studio, reflective floor
+    characters: [spiky]
+    action: The dizzy toy smiles and taps the railing to start again, the ride begins turning slowly (loops to start)
+    mood: cute, calm

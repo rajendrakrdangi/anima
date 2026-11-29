@@ -1,0 +1,129 @@
+# Example 1 — 3D stylized explainer reel (the "viral explainer" look)
+# One-line request that produced this:  "make a reel about why elevators have mirrors"
+title: Why Elevators Have Mirrors
+format: reel-9x16
+style: 3d-stylized-explainer
+target_seconds: 40
+tone: curious
+language: en
+
+voice:
+  engine: edge-tts
+  voice: en-US-AndrewMultilingualNeural
+  rate: "+8%"
+
+music:
+  file: ""            # drop a royalty-free track in assets/ and point to it
+  volume: 0.16
+
+captions: word-pop
+
+characters:
+  - id: gus
+    name: Gus
+    descriptor: >-
+      a small stick-figure man with a large round white head, black dot eyes, thick dark eyebrows,
+      a tiny smile, wearing a red baseball cap and a navy blue office shirt with a yellow tie,
+      thin black stick arms and legs, holding a coffee cup
+    voice: en-US-ChristopherNeural
+  - id: rita
+    name: Rita
+    descriptor: >-
+      a small stick-figure woman with a large round white head, black dot eyes, curved eyebrows,
+      a short black bob haircut, wearing a mint green blazer and round orange glasses,
+      thin black stick arms and legs
+    voice: en-US-AvaMultilingualNeural
+
+scenes:
+  - id: s01
+    narration: "Elevators have mirrors. And it's not for your hair."
+    shot: extreme-close-up
+    camera: crash-zoom
+    setting: inside a shiny steel office elevator with a big wall mirror
+    characters: [gus]
+    action: The man in the red cap fixes his cap in the mirror, then freezes and turns to camera with wide eyes
+    mood: comedic surprise
+  - id: s02
+    narration: "In the 1850s, the first office towers had a problem."
+    shot: extreme-wide
+    camera: crane-up
+    setting: a 19th-century city street with early brick office towers and horse carriages, morning haze
+    action: Carriages roll past, pigeons fly up from a rooftop
+    mood: nostalgic, sepia-tinted warm light
+    transition: fade
+  - id: s03
+    narration: "People hated waiting for the lift."
+    shot: medium
+    camera: handheld
+    setting: a crowded old-fashioned elevator lobby with brass doors
+    characters: [gus, rita]
+    action: The man in the red cap taps his foot impatiently and checks his pocket watch, the woman in the mint blazer sighs and rolls her eyes
+    mood: impatient, comedic
+  - id: s04
+    narration: "They complained it was slow. Way too slow."
+    shot: close-up
+    camera: push-in
+    setting: an antique elevator floor indicator dial with a brass needle
+    action: The needle crawls slowly from 7 to 6, a spider lowers itself on a thread beside it
+    mood: tedious
+  - id: s05
+    narration: "Engineers couldn't make them faster."
+    shot: medium
+    camera: low-angle
+    setting: a cluttered engineering workshop full of gears, cables and blueprints
+    action: Three stick-figure engineers scratch their heads around a giant gear, one blueprint catches fire
+    mood: frustrated comedy
+  - id: s06
+    narration: "So they did something smarter."
+    shot: close-up
+    camera: static
+    setting: the same workshop, a single lightbulb above a desk
+    action: The lightbulb flicks on brightly above an engineer's round head
+    mood: eureka moment
+    sfx: []
+  - id: s07
+    narration: "They hung a mirror inside."
+    shot: wide
+    camera: orbit-left
+    setting: inside a polished elevator cabin, workers installing a tall golden-framed mirror
+    action: Two workers lift the mirror onto the wall, light glints off its surface
+    mood: magical sparkle
+    transition: whip
+  - id: s08
+    narration: "And the complaints just stopped."
+    shot: medium
+    camera: pull-out
+    setting: the elevator lobby, now calm
+    characters: [rita]
+    action: The woman in the mint blazer checks her glasses in the mirror and smiles, completely relaxed
+    mood: satisfied
+  - id: s09
+    narration: "Because when you can look at yourself, you stop counting the seconds."
+    shot: over-shoulder
+    camera: push-in
+    setting: inside the elevator, reflections of the riders in the mirror
+    characters: [gus, rita]
+    action: The man in the red cap and the woman in the mint blazer both admire themselves in the mirror, time-lapse clock on the wall spins fast
+    mood: warm, playful
+  - id: s10
+    narration: "Mirrors also make a tiny box feel twice as big."
+    shot: top-down
+    camera: top-down
+    setting: a small elevator cabin seen from above with mirrors creating an infinite reflection tunnel
+    action: The walls seem to expand outward as reflections multiply
+    mood: dreamy wonder
+  - id: s11
+    narration: "And they let wheelchair users see behind them to roll out safely."
+    shot: medium
+    camera: tracking
+    setting: a modern bright elevator opening onto a sunny lobby
+    action: A stick-figure person in a wheelchair checks the mirror and smoothly rolls backward out the doors
+    mood: kind, positive
+  - id: s12
+    narration: "So next time you check your hair in one, you're doing exactly what they wanted."
+    shot: extreme-close-up
+    camera: push-in
+    setting: inside the shiny steel office elevator with a big wall mirror
+    characters: [gus]
+    action: The man in the red cap winks at his reflection and raises his coffee cup in a toast
+    mood: smug, funny button ending

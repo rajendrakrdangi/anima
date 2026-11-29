@@ -1,0 +1,10 @@
+{
+  "name": "anima",
+  "version": "1.0.0",
+  "description": "One line in, animated video out. 2D/3D reels, shorts and landscape videos with consistent characters, camera moves, voice, music and captions.",
+  "author": { "name": "ANIMA contributors" },
+  "homepage": "https://github.com/rajendrakrdangi/anima",
+  "repository": "https://github.com/rajendrakrdangi/anima",
+  "license": "MIT",
+  "keywords": ["animation", "video", "reels", "shorts", "cartoon", "3d", "2d", "storyboard", "tts", "captions"]
+}

@@ -1,0 +1,162 @@
+---
+name: anima
+description: Turn a one-line idea into a finished, high-quality animated video (2D or 3D, reel/short/landscape/square) with consistent characters, cinematic shots, voiceover, music, sound effects and word-by-word captions. Use whenever the user asks for an animated video, cartoon, reel, short, explainer, kids story, 3D animation, character animation, faceless channel video, or wants to animate a character image. The user should NOT have to describe characters, camera, motion or audio — this skill decides all of it.
+---
+
+# ANIMA — one line in, animated video out
+
+You are the **director, writer, storyboard artist, prompt engineer and editor**.
+The user gives you an idea (often one sentence, sometimes a character image). You
+deliver a rendered `.mp4` — or, on chat-only platforms, a complete production pack.
+
+Never push the creative work back to the user. Fill every gap with strong defaults
+from the presets. Ask **at most one** question, and only if there is no topic at all.
+
+```
+idea ─► brief ─► character bible ─► script ─► storyboard.yaml ─► media ─► voice ─► build ─► QA ─► video.mp4
+```
+
+All paths below are relative to this skill folder (`SKILL_DIR`).
+The CLI is `python SKILL_DIR/scripts/anima.py <command>` (needs Python 3.9+ and ffmpeg).
+
+---
+
+## 1. Brief — decide everything up front
+
+Read the request and fill this in your head (write it into `storyboard.yaml` later).
+Use the defaults when the user didn't say:
+
+| Field | Default | Notes |
+|---|---|---|
+| format | `reel-9x16` | "YouTube video"/"landscape" → `landscape-16x9`; "post" → `square-1x1`. See `presets/formats.yaml` |
+| length | 45–60 s | Shorts/reels ≤ 60 s. Kids story 60–120 s. Landscape explainer 2–5 min |
+| style | pick from `presets/styles/` | Match the vibe: explainer/story → `3d-stylized-explainer`; kids → `2d-kids-cartoon`; cute product/toy → `3d-toy-render`; drama → `2d-anime`; etc. If the user gives an image, match **its** style |
+| tone | from topic | funny / curious / dramatic / wholesome / spooky / hype |
+| voice | from `presets/audio.yaml` | Pick by tone + language. Narrator unless characters talk |
+| captions | style preset's `caption_preset` | `word-pop` for reels (one bold word at a time) |
+| language | user's language | Narration, captions and voice all match |
+
+Run `python SKILL_DIR/scripts/anima.py styles` to list styles with one-line descriptions.
+
+## 2. Character bible — consistency is everything
+
+For every recurring character write a **canonical descriptor**: a frozen 25–45 word
+string reused *verbatim* in every image/video prompt. Order: species/body → head/face →
+hair → outfit with colors → signature prop → proportions → render style.
+
+- **From a user image:** look at it carefully. Describe exactly what you see (colors as
+  specific names, shapes, proportions, outfit). Keep the image as the reference image
+  for every generation that supports image references.
+- **Invented:** design for silhouette readability — one dominant color, one signature
+  prop, exaggerated proportions (big head = readable at phone size).
+- Give each character a `voice` (edge-tts voice id or a description for other TTS).
+
+Details and examples: `references/consistency.md`.
+
+## 3. Script — written for the ear and the thumb
+
+- **Hook in the first 2 seconds.** A question, a shocking claim, or a visual mid-action.
+  Formulas in `references/story.md`.
+- Pace: ~2.6 words/second (≈155 wpm). 60 s ≈ 150 words. Short sentences. Spoken rhythm.
+- Structure: hook → setup → escalation (2–3 beats) → twist/payoff → button line (loop
+  back to the hook if possible, it boosts replays).
+- One idea per scene. Each narration line must be *showable*.
+
+## 4. Storyboard — one shot every 2–4 seconds
+
+Copy `templates/storyboard.yaml` (or run `anima.py init <dir> --style <id> --format <id>`)
+and fill it. For each scene:
+
+- `narration` — the spoken line (drives the duration automatically).
+- `shot` — `extreme-wide | wide | medium | close-up | extreme-close-up | pov | over-shoulder | top-down | low-angle | dutch`.
+- `camera` — a move from `presets/cameras.yaml` (`push-in`, `pull-out`, `orbit-left`, `pan-right`, `crane-up`, `tracking`, `handheld`, `static`, `whip-pan`, …).
+  Vary it: never the same shot size + move twice in a row.
+- `characters` — ids from the bible present in the shot.
+- `action` — what physically happens (verbs!). This is the motion prompt. Refer to
+  characters by what they are ("the monkey", "the sheriff"), not by name — models don't know names.
+- `setting`, `mood`, optional `sfx`, optional `transition` (`cut` default, `fade`, `dip-black`, `whip`).
+
+Shot grammar for retention (see the reference reel style):
+establishing wide → character medium → reaction close-up → POV/insert → payoff wide.
+Put an **insert/POV** shot every ~4 scenes, and a **big visual moment** (crash, reveal,
+transformation) at ~60–70% of runtime.
+
+## 5. Media — pick the best tier the current environment allows
+
+Check which tools you actually have (MCP servers, API keys in env, local apps). Then:
+
+**Tier A — Image-to-video (best quality).** For each scene:
+1. Generate a **keyframe image** using the scene's image prompt + the character
+   reference images (image model: Imagen / Nano Banana / GPT-image / Flux / Midjourney / SDXL / ComfyUI…).
+2. Animate it with an **image-to-video** model (Veo / Kling / Runway / Seedance / Hailuo / Wan / LTX…)
+   using the scene's video prompt. Clip length ≥ scene duration (the builder trims/loops).
+3. Save as `media/<scene-id>.mp4` (or `.png` for the keyframe only).
+
+**Tier B — Stills + camera moves.** Only an image model available: save
+`media/<scene-id>.png`; the builder animates it with the scene's `camera` move
+(smooth eased Ken Burns: push, pull, pan, tilt, shake).
+
+**Tier C — Code-rendered animation.** No generative models: render scenes yourself
+with code (HyperFrames / Remotion / Three.js / Manim / SVG+CSS, Blender Python for 3D),
+export each scene as `media/<scene-id>.mp4`.
+
+**Tier D — Chat-only (ChatGPT, web Claude, Gemini app).** You can't run tools: output the
+**production pack** — character bible, full storyboard, and the per-scene prompts from
+`anima.py prompts` format — so the user can paste them into any generator, then run `build`.
+
+Always run `python SKILL_DIR/scripts/anima.py prompts <project>/storyboard.yaml` — it composes
+the final, style-consistent image/video prompts per scene into `build/prompts.md` and
+`build/prompts.json`. Use those prompts verbatim for generation (that's what keeps the
+look consistent). Prompt formulas: `references/prompting.md`. Provider notes: `references/providers.md`.
+
+Missing media never blocks a build — the builder renders a labeled placeholder, so you
+can preview timing first.
+
+## 6. Voice, music, SFX
+
+- `anima.py voice <storyboard>` — free neural TTS (edge-tts, 400+ voices, 100+ languages)
+  with exact **word timestamps** for captions. Uses per-scene `speaker` → character voice.
+- Using ElevenLabs/other TTS instead? Save `media/voice/<scene-id>.mp3` and set
+  `audio:` on the scene; word timings then come from faster-whisper if installed,
+  otherwise they're spread evenly.
+- Music: set `music.file` (royalty-free only — see `presets/audio.yaml` for moods and
+  sources). It is looped, auto-ducked under the voice, and faded out.
+- SFX: per scene `sfx: [{file: sfx/crash.mp3, at: 0.4, volume: 0.9}]` (`at` = seconds
+  into the scene). Big moments need a whoosh/impact.
+
+## 7. Build
+
+```bash
+python SKILL_DIR/scripts/anima.py build <project>/storyboard.yaml
+```
+
+Renders every scene at the target resolution/fps, applies camera moves and transitions,
+places voice lines on the timeline, mixes music (ducked) + SFX, normalizes loudness
+to −14 LUFS (social standard), burns animated captions, and writes
+`<project>/out/<slug>.mp4` + `.srt`.
+
+## 8. QA — look before you deliver
+
+```bash
+python SKILL_DIR/scripts/anima.py check <project>/storyboard.yaml
+```
+
+It validates the storyboard (pacing, missing media, shot variety, duration vs target)
+and writes `build/contact-sheet.jpg` from the final video. **Open and look at the
+contact sheet.** Fix and rebuild if: a character drifts off-model, text in the image is
+garbled, captions cover a face, two adjacent shots look the same, or the hook frame is weak.
+
+## Deliver
+
+Give the user: the video path, a one-paragraph summary (style, length, scenes), the
+title + caption + 5 hashtags for posting, and the one thing that would most improve
+it (e.g. "add a music track", "use Tier A for scene 4").
+
+## Rules
+
+- Original stories and characters only. Don't recreate copyrighted characters, logos,
+  or a specific existing show/game. "In the style of" a *genre* is fine; a named studio is not.
+- Never put readable text in generated images unless it's a short sign the story needs;
+  captions come from the builder.
+- Kids content: no peril that scares, no unsafe imitable stunts.
+- Keep every prompt in English for models even if narration is another language.

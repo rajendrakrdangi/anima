@@ -1,0 +1,93 @@
+# Example 2 — 2D kids cartoon moral story (from a character image)
+# Request: "animate my monkey character (momo.png) in a short kids story about sharing"
+title: Momo and the Mango
+format: reel-9x16
+style: 2d-kids-cartoon
+target_seconds: 45
+tone: wholesome
+language: en
+
+voice:
+  engine: edge-tts
+  voice: en-US-JennyNeural
+  rate: "-2%"
+
+captions: karaoke
+
+characters:
+  - id: momo
+    name: Momo
+    descriptor: >-
+      a cartoon monkey with indigo-blue fur and a lighter lavender belly, a large round head with a beige
+      face and beige ears, big brown eyes, a wide happy open-mouth smile, long thin arms and a long curly
+      tail, beige hands and feet, bold black outlines, flat 2D kids cartoon style
+    reference: assets/momo.png     # put your character image here
+    voice: en-US-AnaNeural
+  - id: tiko
+    name: Tiko
+    descriptor: >-
+      a small cartoon parrot with bright red feathers, yellow wing tips, a curved orange beak,
+      big round black eyes with white highlights, tiny feet, bold black outlines, flat 2D kids cartoon style
+    voice: en-US-AnaNeural
+
+scenes:
+  - id: s01
+    narration: "Momo found the biggest, juiciest mango in the whole jungle!"
+    shot: medium
+    camera: push-in
+    setting: a sunny jungle village with palm trees, thatched huts and a pink dirt path
+    characters: [momo]
+    action: The monkey holds up a giant golden mango, eyes sparkling, jumping with joy
+    mood: bright and excited
+  - id: s02
+    narration: "Mine, mine, all mine!"
+    speaker: momo
+    shot: close-up
+    camera: static
+    setting: under a big mango tree
+    characters: [momo]
+    action: The monkey hugs the mango tightly and spins around giggling
+    mood: playful
+  - id: s03
+    narration: "But up in the tree, little Tiko looked very hungry."
+    shot: low-angle
+    camera: tilt-up
+    setting: the branches of a tall mango tree with no fruit left
+    characters: [tiko]
+    action: The parrot sits alone on an empty branch, his tummy rumbles, he droops his wings
+    mood: sad, soft
+  - id: s04
+    narration: "Momo looked at the mango. Then at Tiko. Then at the mango again."
+    shot: medium
+    camera: pan-right
+    setting: under the mango tree, golden afternoon light
+    characters: [momo, tiko]
+    action: The monkey's eyes dart back and forth between the mango and the parrot, scratching his head
+    mood: thoughtful, funny
+  - id: s05
+    narration: "Hmm. A mango tastes better with a friend."
+    speaker: momo
+    shot: close-up
+    camera: push-in
+    setting: under the mango tree
+    characters: [momo]
+    action: The monkey smiles warmly and splits the mango in two halves
+    mood: warm
+  - id: s06
+    narration: "Tiko flew down, and they shared every sweet, sticky bite."
+    shot: wide
+    camera: pull-out
+    setting: a grassy hill with the jungle village below, sunset sky
+    characters: [momo, tiko]
+    action: The parrot swoops down, they sit together eating mango halves, juice on their faces, laughing
+    mood: joyful, sunset glow
+    transition: fade
+  - id: s07
+    narration: "Because the best things in life are even better when we share them."
+    shot: extreme-wide
+    camera: crane-up
+    setting: the jungle at sunset, two tiny friends on the hill
+    characters: [momo, tiko]
+    action: The camera rises as birds fly across the orange sky
+    mood: heartwarming ending
+    transition: dip-black

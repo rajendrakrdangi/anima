@@ -1,0 +1,278 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="ANIMA — one line in, animated video out" width="100%"/>
+
+# ANIMA
+
+### The open-source AI animation director skill
+**Type one sentence. Get a finished 2D or 3D animated video, with characters, camera, voice, music and captions.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-a78bfa.svg)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-7ee8fa.svg)](skills/anima/SKILL.md)
+[![Works with Claude Code](https://img.shields.io/badge/Claude%20Code-ready-d97757.svg)](#-claude-code)
+[![Works with Antigravity](https://img.shields.io/badge/Antigravity-ready-4285f4.svg)](#-antigravity--codex--cursor--gemini-cli--any-agent)
+[![ChatGPT](https://img.shields.io/badge/ChatGPT-Custom%20GPT-10a37f.svg)](#-chatgpt--gemini--chat-only-apps)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-ff8fb1.svg)](CONTRIBUTING.md)
+
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Styles](#-11-built-in-styles) · [Examples](#-examples) · [CLI](#-cli) · [Contributing](CONTRIBUTING.md)
+
+</div>
+
+---
+
+## 🤯 The problem
+
+Making a good AI cartoon usually means writing huge prompts: character looks, art style,
+lighting, camera moves, shot lengths, voice, music, captions… and then the character
+still looks different in every shot.
+
+## ✨ The fix
+
+ANIMA is an **Agent Skill** that turns your AI assistant into a full animation studio.
+You say:
+
+> **"make a reel about why elevators have mirrors"**
+
+and the agent does the rest by itself:
+
+| | What ANIMA decides for you |
+|---|---|
+| 🎭 **Characters** | A frozen character bible (or one built from **your character image**) so the character looks the same in every shot |
+| ✍️ **Script** | A 2-second hook, retention beats and a loop-back ending, timed at 2.6 words/s |
+| 🎬 **Storyboard** | A shot every 2–4 s with varied shot sizes and **18 camera moves** (push-in, orbit, crane, whip-pan, POV…) |
+| 🎨 **Style** | **11 tuned 2D/3D looks** with consistent prompt "DNA" across every shot |
+| 🖼️ **Prompts** | Image and image-to-video prompts for *any* model (Veo, Kling, Runway, Seedance, Wan, Flux, Midjourney…) |
+| 🗣️ **Voice** | Free neural voiceover in 100+ languages, with exact per-word timings |
+| 🎵 **Audio** | Music that ducks automatically under the voice, timed SFX, loudness at −14 LUFS for social |
+| 💬 **Captions** | Viral one-word pop captions, karaoke highlights or subtitles, kept clear of the platform UI |
+| 📐 **Formats** | 9:16 reels/shorts/TikTok, 16:9 YouTube, 1:1, 4:5, 21:9, 4K |
+| ✅ **QA** | A contact sheet and pacing/consistency checks before it hands you the video |
+
+---
+
+## 🚀 Quick start
+
+### Requirements
+- An AI agent (Claude Code, Antigravity, Codex, Cursor, Gemini CLI…) **or** a chat app (ChatGPT, Gemini, Claude.ai)
+- For rendering: **Python 3.9+** and **ffmpeg**
+
+```bash
+pip install -r requirements.txt     # pyyaml + edge-tts (free voices)
+```
+
+### 🟠 Claude Code
+```bash
+# Option A: plugin marketplace
+/plugin marketplace add rajendrakrdangi/anima
+/plugin install anima@anima
+
+# Option B: copy the skill
+git clone https://github.com/rajendrakrdangi/anima
+cp -r anima/skills/anima ~/.claude/skills/
+```
+Then just ask: *"make a 30 second 3D reel about why cats knock things off tables"*.
+
+### 🔵 Antigravity · Codex · Cursor · Gemini CLI · any agent
+```bash
+npx skills add rajendrakrdangi/anima      # installs into your agent's skills folder
+# or
+git clone https://github.com/rajendrakrdangi/anima && cd anima
+```
+These agents read [`AGENTS.md`](AGENTS.md), which points them to the skill. Or just tell the agent:
+> *"Use the ANIMA skill at https://github.com/rajendrakrdangi/anima to make a kids story video about sharing."*
+
+### 🟢 ChatGPT · Gemini · chat-only apps
+Chat apps can't run ffmpeg, so ANIMA gives you a **complete production pack** instead: a
+character bible, a storyboard and copy-paste prompts for every shot.
+- **Custom GPT:** paste [`gpt/instructions.md`](gpt/instructions.md) into a new GPT and upload the `skills/anima/presets` and `skills/anima/references` files as knowledge.
+- **Or quickly:** paste the raw URL of [`skills/anima/SKILL.md`](skills/anima/SKILL.md) into the chat, then ask for a video.
+
+Generate the shots in your favourite tool, drop them in `media/`, then run `build` on your computer.
+
+---
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A["💬 One-line idea<br/>+ optional character image"] --> B["🎭 Character bible"]
+    B --> C["✍️ Script<br/>hook → beats → payoff"]
+    C --> D["🎬 storyboard.yaml"]
+    D --> E["🖼️ prompts<br/>image + video per shot"]
+    E --> F{"Best tool available"}
+    F -->|"A: image→video model"| G["media/sXX.mp4"]
+    F -->|"B: image model only"| H["media/sXX.png<br/>+ camera moves"]
+    F -->|"C: code"| I["HyperFrames / Remotion / Three.js"]
+    D --> J["🗣️ voice + word timings"]
+    G & H & I & J --> K["🎞️ build<br/>transitions · ducking · captions · −14 LUFS"]
+    K --> L["✅ check<br/>contact sheet QA"]
+    L --> M["🎉 out/video.mp4 + .srt"]
+```
+
+**Four quality tiers.** ANIMA uses the best option your environment has:
+
+| Tier | You have | Result |
+|---|---|---|
+| **A** | An image-to-video model (Veo, Kling, Runway, Seedance, Hailuo, Wan, LTX…) | Full animation |
+| **B** | An image model only | Stills animated with smooth, eased camera moves |
+| **C** | No generative AI | Code-rendered animation (motion graphics, 3D via Three.js/Blender) |
+| **D** | A chat app only | Production pack you can paste anywhere |
+
+Missing shots never block a build. ANIMA renders labeled placeholders so you can preview the timing first.
+
+---
+
+## 🎨 11 built-in styles
+
+| Style id | Look | Best for |
+|---|---|---|
+| `3d-stylized-explainer` | Game-engine 3D world, round-headed stick characters, cinematic light | Viral "why does X happen" explainers, faceless channels |
+| `3d-toy-render` | Glossy vinyl toys, studio rim light, reflective floor | Cute loops, mascots, satisfying reels |
+| `3d-feature-film` | Warm, big-screen family animation feel | Heartfelt stories, fairy tales |
+| `2d-kids-cartoon` | Bold outlines, flat bright colors, friendly animals | Kids stories, moral tales, preschool |
+| `2d-anime` | Painted skies, cel shading, dramatic light | Drama, action, motivation |
+| `2d-flat-explainer` | Flat vector motion graphics | Tech, business, education |
+| `claymation` | Plasticine, miniature sets, stop-motion jitter | Comedy skits, ads, cozy |
+| `paper-cutout` | Layered paper diorama with depth | History, folk tales |
+| `low-poly` | Faceted pastel 3D | Gaming, travel, chill |
+| `pixel-art` | 16-bit retro | Gaming, nostalgia |
+| `watercolor-storybook` | Soft picture-book paintings | Bedtime stories, poems |
+
+Adding a style is one YAML file. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## 🎬 Examples
+
+Each example is a real `storyboard.yaml` you can build right away (placeholders render until you add media):
+
+| Example | Style | Shows off |
+|---|---|---|
+| [`elevator-mirrors`](examples/elevator-mirrors/storyboard.yaml) | 3D stylized explainer | 12-shot viral explainer, two characters, word-pop captions, transitions |
+| [`momo-and-the-mango`](examples/momo-and-the-mango/storyboard.yaml) | 2D kids cartoon | Built from a character image, character voices, karaoke captions |
+| [`spiky-spins`](examples/spiky-spins/storyboard.yaml) | 3D glossy toy | 15 s seamless loop, music and SFX only, no narration |
+
+```bash
+python skills/anima/scripts/anima.py build examples/elevator-mirrors/storyboard.yaml --draft
+```
+
+### One-liners to try
+```text
+make a 45s reel: why do we yawn? 3D explainer style
+animate my character (assets/hero.png) in a 1-minute kids story about bravery, Hindi narration
+16:9 YouTube intro for a cooking channel, claymation, upbeat
+spooky 30s pixel-art story about a haunted vending machine
+a 15s satisfying loop of a glossy toy robot building a tower
+```
+
+---
+
+## 🛠 CLI
+
+Agents use the CLI for you, but you can run it directly:
+
+```bash
+A=skills/anima/scripts/anima.py
+python $A styles                                   # list styles
+python $A init my-video --style 2d-anime --format landscape-16x9
+python $A prompts my-video/storyboard.yaml         # → build/prompts.md + prompts.json
+python $A voice   my-video/storyboard.yaml         # → narration + word timings
+python $A build   my-video/storyboard.yaml         # → out/<title>.mp4 + .srt
+python $A build   my-video/storyboard.yaml --draft # half-res, fast preview
+python $A check   my-video/storyboard.yaml         # pacing checks + contact sheet
+```
+
+<details>
+<summary><b>📄 storyboard.yaml at a glance</b></summary>
+
+```yaml
+title: Why Elevators Have Mirrors
+format: reel-9x16
+style: 3d-stylized-explainer
+captions: word-pop
+voice: { engine: edge-tts, voice: en-US-AndrewMultilingualNeural, rate: "+8%" }
+music: { file: assets/music.mp3, volume: 0.16 }
+characters:
+  - id: gus
+    descriptor: a small stick-figure man with a large round white head, ... red baseball cap ...
+    reference: assets/gus.png
+scenes:
+  - id: s01
+    narration: "Elevators have mirrors. And it's not for your hair."
+    shot: extreme-close-up
+    camera: crash-zoom
+    setting: inside a shiny steel office elevator with a big wall mirror
+    characters: [gus]
+    action: the man in the red cap fixes his cap, freezes, turns to camera wide-eyed
+    sfx: [{ file: sfx/whoosh.mp3, at: 0.0 }]
+    transition: cut          # cut | fade | dissolve | dip-black | whip | slide | zoom | wipe
+```
+Media goes in `media/<scene-id>.mp4|png`. Duration comes from the voice automatically.
+</details>
+
+---
+
+## 📁 Repository structure
+
+```
+anima/
+├── skills/anima/              ← the skill (copy this folder anywhere)
+│   ├── SKILL.md               ← the director brain the agent follows
+│   ├── presets/
+│   │   ├── styles/*.yaml      ← 11 art styles (prompt DNA, motion, negatives, voice, music)
+│   │   ├── cameras.yaml       ← 18 camera moves (prompt phrase + still-image motion)
+│   │   ├── formats.yaml       ← 9:16, 16:9, 1:1, 4:5, 21:9, 4K with UI safe zones
+│   │   ├── captions.yaml      ← word-pop, karaoke, subtitle
+│   │   └── audio.yaml         ← voices (20+ languages), tones, music moods, mix
+│   ├── references/            ← story, prompting, consistency, providers playbooks
+│   ├── templates/             ← storyboard + character sheet
+│   └── scripts/anima.py       ← build pipeline (ffmpeg)
+├── examples/                  ← ready-to-build storyboards
+├── gpt/instructions.md        ← ChatGPT Custom GPT setup
+├── AGENTS.md                  ← entry point for non-Claude agents
+└── .claude-plugin/            ← Claude Code plugin marketplace manifest
+```
+
+---
+
+## 🗺 Roadmap
+
+- [ ] Provider adapters: one command to generate all shots via fal / Replicate / ComfyUI
+- [ ] Automatic lip-sync pass for talking characters
+- [ ] Character LoRA training helper for perfect consistency
+- [ ] More styles: comic book, ukiyo-e, chibi, noir, isometric
+- [ ] Multi-language subtitle export (burned in, plus sidecar files)
+- [ ] Web gallery of community-made videos
+
+Vote or suggest in [Issues](../../issues).
+
+## 🤝 Contributing
+
+New styles, camera moves, voices, example storyboards and bug fixes are all welcome.
+Read [CONTRIBUTING.md](CONTRIBUTING.md). The easiest first PR is a new style YAML with a demo.
+
+## ❓ FAQ
+
+<details><summary><b>Is it free?</b></summary>
+The skill, the pipeline and the default voices (edge-tts) are free. Image and video models
+are whatever you choose, including free local ones (Wan, LTX, SDXL in ComfyUI).
+</details>
+<details><summary><b>Does it generate the video itself, or do I need other tools?</b></summary>
+ANIMA writes, directs and edits. The shot images and clips come from whatever generator your
+agent can reach. With none, it still builds a video from code-rendered scenes or camera moves on stills.
+</details>
+<details><summary><b>Can I use my own character?</b></summary>
+Yes. Give the agent your image. It writes a frozen descriptor from it and passes the image as
+a reference to every generation.
+</details>
+<details><summary><b>Can I monetize the videos?</b></summary>
+Your content is yours. Check the terms of the image/video model you used and use royalty-free music.
+</details>
+
+## ⚖ License
+
+[MIT](LICENSE). Use it, fork it, build products on it. A ⭐ helps others find it.
+
+<div align="center">
+<sub>Made for creators who'd rather tell stories than write prompts.</sub>
+</div>

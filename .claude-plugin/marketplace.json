@@ -1,0 +1,11 @@
+{
+  "name": "anima",
+  "owner": { "name": "ANIMA contributors" },
+  "plugins": [
+    {
+      "name": "anima",
+      "source": "./",
+      "description": "AI animation director: one-line idea to finished 2D/3D animated video."
+    }
+  ]
+}
